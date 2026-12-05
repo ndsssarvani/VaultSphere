@@ -53,15 +53,15 @@ export const RegisterPage: React.FC = () => {
       titleAccent="Vault."
       subtitle="Every document you upload is private by default, protected by server-side authorization, expiry timers, and SHA-256 hash-chained audit logs."
     >
-      <div className="space-y-4 relative z-10">
+      <div className="space-y-5 relative z-10">
         <div>
-          <p className="tv-mono text-[10px] uppercase text-[#9fc4c5]">New Account / 002</p>
-          <h2 className="text-2xl font-light text-[#e8dfd4] mt-1">Sign Up</h2>
+          <p className="tv-mono text-xs uppercase text-[#9fc4c5]">New Account / 002</p>
+          <h2 className="text-3xl font-light text-[#e8dfd4] mt-1.5">Sign Up</h2>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-3.5">
+        <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="tv-mono block text-[10px] uppercase text-[#819096] mb-1">
+            <label className="tv-mono block text-xs uppercase text-[#819096] mb-1.5">
               Full Name
             </label>
             <input
@@ -70,12 +70,12 @@ export const RegisterPage: React.FC = () => {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Alice Chen"
-              className="w-full bg-[#051016] border px-3.5 py-2 text-sm text-[#e8dfd4]"
+              className="w-full bg-[#051016] border px-4 py-3 text-base text-[#e8dfd4]"
             />
           </div>
 
           <div>
-            <label className="tv-mono block text-[10px] uppercase text-[#819096] mb-1">
+            <label className="tv-mono block text-xs uppercase text-[#819096] mb-1.5">
               Email Address
             </label>
             <input
@@ -84,12 +84,12 @@ export const RegisterPage: React.FC = () => {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="alice@company.com"
-              className="w-full bg-[#051016] border px-3.5 py-2 text-sm text-[#e8dfd4]"
+              className="w-full bg-[#051016] border px-4 py-3 text-base text-[#e8dfd4]"
             />
           </div>
 
           <div>
-            <label className="tv-mono block text-[10px] uppercase text-[#819096] mb-1">
+            <label className="tv-mono block text-xs uppercase text-[#819096] mb-1.5">
               Password
             </label>
             <div className="relative">
@@ -99,21 +99,21 @@ export const RegisterPage: React.FC = () => {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Minimum 8 characters"
-                className="w-full bg-[#051016] border px-3.5 py-2 pr-10 text-sm text-[#e8dfd4]"
+                className="w-full bg-[#051016] border px-4 py-3 pr-12 text-base text-[#e8dfd4]"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
                 aria-label="Toggle password visibility"
-                className="absolute right-3 top-2.5 text-[#819096] hover:text-[#e8dfd4]"
+                className="absolute right-3.5 top-3 text-[#819096] hover:text-[#e8dfd4]"
               >
-                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
               </button>
             </div>
           </div>
 
           <div>
-            <label className="tv-mono block text-[10px] uppercase text-[#819096] mb-1">
+            <label className="tv-mono block text-xs uppercase text-[#819096] mb-1.5">
               Confirm Password
             </label>
             <input
@@ -122,12 +122,12 @@ export const RegisterPage: React.FC = () => {
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="Re-enter password"
-              className="w-full bg-[#051016] border px-3.5 py-2 text-sm text-[#e8dfd4]"
+              className="w-full bg-[#051016] border px-4 py-3 text-base text-[#e8dfd4]"
             />
           </div>
 
           {error && (
-            <div className="bg-red-500/10 border border-red-500/35 text-red-300 text-xs px-3 py-2">
+            <div className="bg-red-500/10 border border-red-500/35 text-red-300 text-sm px-4 py-2.5">
               {error}
             </div>
           )}
@@ -135,13 +135,13 @@ export const RegisterPage: React.FC = () => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-blue-600 py-3 text-xs font-semibold cursor-pointer disabled:opacity-50"
+            className="w-full bg-blue-600 py-4 text-sm font-semibold cursor-pointer disabled:opacity-50"
           >
             {loading ? 'Provisioning Vault...' : 'Create Account ↗'}
           </button>
         </form>
 
-        <p className="tv-mono text-center text-[10px] uppercase text-[#819096] pt-1">
+        <p className="tv-mono text-center text-xs uppercase text-[#819096] pt-1">
           Already registered?{' '}
           <Link to="/login" className="text-[#9cd9dc] hover:underline">
             Log In

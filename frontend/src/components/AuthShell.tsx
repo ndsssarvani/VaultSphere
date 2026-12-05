@@ -181,27 +181,29 @@ export const AuthShell: React.FC<AuthShellProps> = ({
       {/* Main Full-Screen Edge-to-Edge 2-Column Content */}
       <main className="relative z-10 flex-1 w-full px-6 sm:px-12 lg:px-16 py-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
         {/* Left: Orbital Relic + Editorial Security Copy */}
-        <div className="lg:col-span-6 space-y-6 relative">
-          <div className="tv-signal-1 flex items-center gap-3 tv-mono text-[10px] uppercase tracking-[0.26em] text-[#9cd9dc]">
-            <span className="w-2 h-2 rounded-full bg-[#9cd9dc] shadow-[0_0_10px_#9cd9dc]" />
+        <div className="lg:col-span-6 space-y-7 relative">
+          <div className="tv-signal-1 flex items-center gap-3 tv-mono text-xs uppercase tracking-[0.26em] text-[#9cd9dc]">
+            <span className="w-2.5 h-2.5 rounded-full bg-[#9cd9dc] shadow-[0_0_10px_#9cd9dc]" />
             <span>{eyebrow}</span>
           </div>
 
-          <h1 className="tv-signal-2 text-4xl sm:text-5xl xl:text-6xl font-light tracking-[-0.03em] leading-[1.04] text-[#e8dfd4]">
+          <h1 className="tv-signal-2 text-5xl sm:text-6xl xl:text-7xl font-light tracking-[-0.03em] leading-[1.03] text-[#e8dfd4]">
             {titleTop}
             <br />
             <em className="font-serif italic text-[#a6b4b5] font-normal">{titleAccent}</em>
           </h1>
 
-          <p className="tv-signal-3 text-sm text-[#95a3a7] max-w-md leading-relaxed">{subtitle}</p>
+          <p className="tv-signal-3 text-base sm:text-lg text-[#95a3a7] max-w-xl leading-relaxed">
+            {subtitle}
+          </p>
 
           {/* Animated 3-Ring Orbital Scene */}
-          <div className="hidden sm:flex items-center gap-8 pt-2 tv-signal-3">
-            <div className="relative w-28 h-28 shrink-0" style={{ perspective: '600px' }}>
+          <div className="hidden sm:flex items-center gap-10 pt-3 tv-signal-3">
+            <div className="relative w-36 h-36 shrink-0" style={{ perspective: '600px' }}>
               <div className="tv-orbit-1 absolute inset-0 rounded-full border border-[#c6a67e]/35" />
-              <div className="tv-orbit-2 absolute inset-2 rounded-full border border-dashed border-[#9cd9dc]/40" />
+              <div className="tv-orbit-2 absolute inset-2.5 rounded-full border border-dashed border-[#9cd9dc]/40" />
               <div
-                className="absolute inset-5 rounded-full"
+                className="absolute inset-6 rounded-full"
                 style={{
                   background: 'radial-gradient(circle at 30% 25%, #31444d99, #030a12 75%)',
                   boxShadow: '-6px -6px 30px rgba(89,153,161,0.22)',
@@ -209,30 +211,30 @@ export const AuthShell: React.FC<AuthShellProps> = ({
               />
             </div>
 
-            <dl className="grid grid-cols-2 gap-x-6 gap-y-2 tv-mono text-[10px] uppercase tracking-[0.14em]">
+            <dl className="grid grid-cols-2 gap-x-8 gap-y-3 tv-mono text-xs uppercase tracking-[0.14em]">
               <div>
                 <dt className="text-[#819096]">Hashing</dt>
-                <dd className="text-[#e8dfd4]">Argon2id</dd>
+                <dd className="text-[#e8dfd4] mt-0.5">Argon2id</dd>
               </div>
               <div>
                 <dt className="text-[#819096]">Gates</dt>
-                <dd className="text-[#9cd9dc]">G1 – G5 Active</dd>
+                <dd className="text-[#9cd9dc] mt-0.5">G1 – G5 Active</dd>
               </div>
               <div>
                 <dt className="text-[#819096]">Sessions</dt>
-                <dd className="text-[#e8dfd4]">HttpOnly + Regenerate</dd>
+                <dd className="text-[#e8dfd4] mt-0.5">HttpOnly + Regenerate</dd>
               </div>
               <div>
                 <dt className="text-[#819096]">Audit</dt>
-                <dd className="text-[#e8dfd4]">SHA-256 Chained</dd>
+                <dd className="text-[#e8dfd4] mt-0.5">SHA-256 Chained</dd>
               </div>
             </dl>
           </div>
         </div>
 
-        {/* Right: Sharp Architectural Scan-Panel Form */}
+        {/* Right: Bigger Sharp Architectural Scan-Panel Form */}
         <div className="lg:col-span-6 flex justify-center lg:justify-end">
-          <div className="tv-scan-panel tv-signal-2 w-full max-w-md p-7 sm:p-9">{children}</div>
+          <div className="tv-scan-panel tv-signal-2 w-full max-w-xl p-9 sm:p-12">{children}</div>
         </div>
       </main>
 

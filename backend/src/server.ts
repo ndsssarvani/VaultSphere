@@ -2,6 +2,7 @@ import 'dotenv/config';
 import mongoose from 'mongoose';
 import { createApp } from './app';
 import { createConfig } from './config';
+import { startExpiryScheduler } from './services/expiryWorker';
 
 async function main() {
   const baseConfig = createConfig();
@@ -22,12 +23,14 @@ async function main() {
   }
 
   const { app, config } = await createApp({ mongoUri });
+  const stopScheduler = startExpiryScheduler(config.nowProvider);
 
   const server = app.listen(config.port, () => {
     console.log(`TrustVault API listening on http://localhost:${config.port}`);
   });
 
   const shutdown = () => {
+    stopScheduler();
     server.close(async () => {
       await mongoose.disconnect();
       if (memoryServer) {

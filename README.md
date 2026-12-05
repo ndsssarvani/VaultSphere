@@ -40,6 +40,12 @@ Secure document-sharing system with **server-enforced authorization (G1)**, **im
 - **Backend (Render)**: Configured via `render.yaml` (`rootDir: backend`, `npm install && npm run build`, `npm start`). Set `MONGODB_URI`, `SESSION_SECRET`, `FRONTEND_ORIGIN`, and `S3_*` environment variables in Render.
 - **Frontend (Vercel)**: Configured via `vercel.json`. Update the `/api/*` rewrite destination in `vercel.json` to your Render backend URL so `/api/*` requests stay same-origin for `HttpOnly` session cookies.
 
+## Document Expiry & Retention Policy
+
+- **Authoritative Expiry**: Owners can set a preset duration (`1h` to `30d`), a custom future date/time (stored in UTC), or `No Expiry`. Once `now >= expires_at`, the backend immediately denies all `/view` and `/download` requests (`410 Document Expired`) for owners and recipients alike, even before the background scheduler runs.
+- **Idempotent Background Worker**: `backend/src/services/expiryWorker.ts` periodically transitions expired documents to `EXPIRED` atomically and emits exactly one `DOCUMENT_EXPIRED` audit event.
+- **Retention Separation**: Expiration blocks all application access to file contents while preserving document metadata and the append-only audit trail. Physical file deletion is not performed automatically on expiry so audit history remains verifiable.
+
 ## Security Documentation
 
 - [THREATS.md](./THREATS.md) — Threat model and test mapping

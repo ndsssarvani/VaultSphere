@@ -4,7 +4,20 @@ export interface IAuditLog extends MongoDoc {
   seq: number;
   actor_id: string | null;
   actor_email: string | null;
-  action: 'register' | 'login' | 'logout' | 'upload' | 'share' | 'revoke' | 'view' | 'download' | 'delete';
+  action:
+    | 'register'
+    | 'login'
+    | 'logout'
+    | 'upload'
+    | 'share'
+    | 'revoke'
+    | 'view'
+    | 'download'
+    | 'delete'
+    | 'DOCUMENT_EXPIRY_SET'
+    | 'DOCUMENT_EXPIRY_UPDATED'
+    | 'DOCUMENT_EXPIRED'
+    | 'DOCUMENT_EXPIRY_EXTENSION';
   document_id: string | null;
   document_title: string | null;
   target_user_id: string | null;
@@ -22,7 +35,21 @@ const AuditLogSchema = new Schema<IAuditLog>(
     actor_email: { type: String, default: null },
     action: {
       type: String,
-      enum: ['register', 'login', 'logout', 'upload', 'share', 'revoke', 'view', 'download', 'delete'],
+      enum: [
+        'register',
+        'login',
+        'logout',
+        'upload',
+        'share',
+        'revoke',
+        'view',
+        'download',
+        'delete',
+        'DOCUMENT_EXPIRY_SET',
+        'DOCUMENT_EXPIRY_UPDATED',
+        'DOCUMENT_EXPIRED',
+        'DOCUMENT_EXPIRY_EXTENSION',
+      ],
       required: true,
     },
     document_id: { type: String, default: null, index: true },

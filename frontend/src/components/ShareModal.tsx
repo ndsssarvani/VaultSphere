@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { X, UserPlus, ShieldAlert } from 'lucide-react';
 import { api, OwnedDocument, ShareGrant } from '../api/client';
+import { ExpiryBadge } from './ExpiryBadge';
 
 interface ShareModalProps {
   doc: OwnedDocument;
@@ -61,7 +62,10 @@ export const ShareModal: React.FC<ShareModalProps> = ({ doc, onClose, onUpdated 
         <div className="flex items-start justify-between gap-4">
           <div>
             <h3 className="text-lg font-semibold text-white">Manage Access</h3>
-            <p className="text-sm text-slate-400">{doc.title}</p>
+            <div className="flex items-center gap-2 mt-1">
+              <p className="text-sm text-slate-400">{doc.title}</p>
+              <ExpiryBadge expiresAt={doc.expires_at} expiryStatus={doc.expiry_status} />
+            </div>
           </div>
           <button
             type="button"

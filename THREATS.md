@@ -19,6 +19,18 @@ This document describes the concrete attack vectors considered when designing Tr
 
 ---
 
+## Document Expiry Threat Analysis
+
+| Threat | Attack Method | Mitigation | Proving Test (`backend/tests/expiry.test.ts`) |
+|---|---|---|---|
+| **Expiry Bypass via Old IDs / URLs** | Owner or recipient replays a previously working `/view` or `/download` URL after `expiresAt`. | `resolveDocumentAccess()` checks `isDocumentExpired(doc, now)` on **every** request and returns `410 Document Expired` for everyone (including the owner). | `denies owner and all recipients immediately on expiry even before background worker runs` |
+| **Client Clock Manipulation** | User sets their browser/OS clock backward to keep the frontend countdown green and continue accessing the file. | Frontend countdown is purely visual; all expiry timestamps (`expires_at`) are stored in UTC and evaluated against the server's authoritative clock (`config.nowProvider()`). | `denies owner and all recipients immediately on expiry even before background worker runs` |
+| **Background Worker Delay / Failure** | Background scheduler hasn't run yet when `expiresAt` passes, or multiple workers race. | Request-time expiry check in `resolveDocumentAccess()` denies access immediately even if `expiry_status` is still `ACTIVE`. The worker uses atomic `findOneAndUpdate({ expiry_status: 'ACTIVE', ... })` so `DOCUMENT_EXPIRED` is emitted at most once. | `processes expiry idempotently in background worker, emits exactly one DOCUMENT_EXPIRED event, and keeps audit chain valid` |
+| **Unauthorized Expiry Extension / Reactivation** | Recipient calls `PATCH /api/documents/:id/expiry` or owner tries to extend an already expired document. | `PATCH /:id/expiry` enforces owner-only (`403` for recipients) and rejects already-expired documents (`400`). | `uploads with 1h expiry...` and `denies owner and all recipients immediately on expiry...` |
+| **Concurrent Access During Expiry** | A `/view` or `/download` request is already streaming at the exact millisecond `expiresAt` is reached. | Requests authorized *before* `expiresAt` may finish streaming their in-flight response; every request arriving at or after `expiresAt` is rejected (`410`). | Architectural boundary documented; request-time gate enforced. |
+
+---
+
 ## Known Boundary / Limitation
 
 Once an authorized user legitimately views or downloads a document, software cannot prevent out-of-band capture (e.g., taking a screenshot or saving a local copy). TrustVault's guarantee is that **the server immediately stops granting any further view, download, or metadata access upon revocation**, and every prior access is recorded in the tamper-evident audit trail.

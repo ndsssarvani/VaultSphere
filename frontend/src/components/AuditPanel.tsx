@@ -70,7 +70,18 @@ export const AuditPanel: React.FC<AuditPanelProps> = ({ ownedDocs, initialDocId 
             className="bg-slate-950 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-white"
           >
             <option value="">All Actions</option>
-            {['upload', 'share', 'revoke', 'view', 'download', 'delete', 'login'].map((a) => (
+            {[
+              'upload',
+              'share',
+              'revoke',
+              'view',
+              'download',
+              'delete',
+              'login',
+              'DOCUMENT_EXPIRY_SET',
+              'DOCUMENT_EXPIRY_EXTENSION',
+              'DOCUMENT_EXPIRED',
+            ].map((a) => (
               <option key={a} value={a}>
                 {a}
               </option>

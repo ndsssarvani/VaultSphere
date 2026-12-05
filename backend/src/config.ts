@@ -20,6 +20,7 @@ export interface AppConfig {
   sessionTtlMs: number;
   maxFileSizeBytes: number;
   isProduction: boolean;
+  nowProvider: () => Date;
 }
 
 export function createConfig(overrides: Partial<AppConfig> = {}): AppConfig {
@@ -49,5 +50,6 @@ export function createConfig(overrides: Partial<AppConfig> = {}): AppConfig {
     sessionTtlMs: 7 * 24 * 60 * 60 * 1000,
     maxFileSizeBytes: 25 * 1024 * 1024,
     isProduction: process.env.NODE_ENV === 'production',
+    nowProvider: overrides.nowProvider ?? (() => new Date()),
   };
 }

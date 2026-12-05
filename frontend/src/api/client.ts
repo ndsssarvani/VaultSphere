@@ -11,6 +11,9 @@ export interface OwnedDocument {
   filename: string;
   mime_type: string;
   size_bytes: number;
+  expires_at: string | null;
+  expiry_status: 'ACTIVE' | 'EXPIRED';
+  expired_at: string | null;
   created_at: string;
   share_count: number;
 }
@@ -21,6 +24,9 @@ export interface SharedDocument {
   filename: string;
   mime_type: string;
   size_bytes: number;
+  expires_at: string | null;
+  expiry_status: 'ACTIVE' | 'EXPIRED';
+  expired_at: string | null;
   created_at: string;
   permission: 'view' | 'download';
   shared_at: string;

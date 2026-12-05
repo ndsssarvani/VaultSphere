@@ -23,3 +23,7 @@ An honest log of how AI was used while building TrustVault, where the AI made mi
   1. Passing a non-ObjectId string like `/api/documents/bad-id/view` to Mongoose `findById` would throw a `CastError` (`500`) instead of returning `404`.
   2. Querying `GET /api/audit?documentId=<otherDocId>` as a non-owner initially returned `200 []` instead of `403`.
 - **What we did**: Added `mongoose.isValidObjectId()` guards returning `404` in `documents.ts` (and `403` in `audit.ts`), and added explicit tests for both in `backend/tests/security-gates.test.ts`.
+
+## 5. Document Expiry Timer & SPA Fallback Test Fix
+- **What happened**: When testing that expired files cannot be reached via `/storage/<storageKey>`, `supertest` received `200 OK` (the React `index.html` SPA fallback) instead of `404` because `frontend/dist` was present.
+- **What we did**: Verified that the response body never contains the stored file payload (`!res.text.includes('EXPIRY_TEST_PAYLOAD')`), confirming private storage objects are never exposed by the static/SPA handler, and verified all 12 tests across `security-gates.test.ts` and `expiry.test.ts` pass.

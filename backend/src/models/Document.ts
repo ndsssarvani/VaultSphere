@@ -8,7 +8,12 @@ export interface IDocument extends MongoDoc {
   size_bytes: number;
   checksum: string;
   storage_key: string;
+  expires_at: Date | null;
+  expiry_status: 'ACTIVE' | 'EXPIRED';
+  expired_at: Date | null;
+  expiry_notification_sent: boolean;
   created_at: Date;
+  updated_at: Date;
 }
 
 const DocumentSchema = new Schema<IDocument>(
@@ -20,9 +25,15 @@ const DocumentSchema = new Schema<IDocument>(
     size_bytes: { type: Number, required: true },
     checksum: { type: String, required: true },
     storage_key: { type: String, required: true, unique: true },
-    created_at: { type: Date, default: Date.now },
+    expires_at: { type: Date, default: null, index: true },
+    expiry_status: { type: String, enum: ['ACTIVE', 'EXPIRED'], default: 'ACTIVE', index: true },
+    expired_at: { type: Date, default: null },
+    expiry_notification_sent: { type: Boolean, default: false },
   },
-  { collection: 'documents' }
+  {
+    collection: 'documents',
+    timestamps: { createdAt: 'created_at', updatedAt: 'updated_at' },
+  }
 );
 
 export const DocumentModel =

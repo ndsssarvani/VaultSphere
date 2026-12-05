@@ -10,14 +10,30 @@ import { UserModel } from '../models/User';
 import { recordAudit } from '../services/audit';
 import { StorageAdapter } from '../storage/storage';
 import { validateUploadedFile } from '../security/fileValidation';
-import { shareSchema } from '../validation/schemas';
+import { EXPIRY_PRESET_MS, extendExpirySchema, shareSchema } from '../validation/schemas';
 
 function sanitizeFilename(name: string): string {
   return String(name || 'document').replace(/[\r\n"\\/]/g, '_');
 }
 
+export function isDocumentExpired(
+  doc: { expiry_status?: string; expires_at?: Date | null },
+  now: Date
+): boolean {
+  if (doc.expiry_status === 'EXPIRED') return true;
+  if (doc.expires_at && now.getTime() >= new Date(doc.expires_at).getTime()) return true;
+  return false;
+}
+
 type AccessCheckResult =
-  | { allowed: false; status: 403 | 404; error: string }
+  | {
+      allowed: false;
+      status: 403 | 404 | 410;
+      error: string;
+      expired?: boolean;
+      expiredAt?: Date | null;
+      title?: string;
+    }
   | {
       allowed: true;
       role: 'owner' | 'recipient';
@@ -30,6 +46,9 @@ type AccessCheckResult =
         mime_type: string;
         size_bytes: number;
         storage_key: string;
+        expires_at: Date | null;
+        expiry_status: 'ACTIVE' | 'EXPIRED';
+        expired_at: Date | null;
         created_at: Date;
         owner_name: string;
         owner_email: string;
@@ -37,12 +56,15 @@ type AccessCheckResult =
     };
 
 /**
- * Security Gate G1 & G2:
- * Verifies document existence, ownership or active (revoked_at === null) permission grant.
+ * Security Gate G1, G2, and Authoritative Expiry Check:
+ * 1. Document exists
+ * 2. Document is NOT expired (checked against authoritative server clock)
+ * 3. User is owner or has an active (revoked_at === null) grant
  */
 async function resolveDocumentAccess(
   documentId: string,
-  userId: string
+  userId: string,
+  now: Date
 ): Promise<AccessCheckResult> {
   if (!mongoose.isValidObjectId(documentId)) {
     return { allowed: false, status: 404, error: 'Document not found' };
@@ -60,6 +82,19 @@ async function resolveDocumentAccess(
   }
 
   const ownerIdStr = String(doc.owner_id._id);
+  const expired = isDocumentExpired(doc, now);
+
+  if (expired) {
+    return {
+      allowed: false,
+      status: 410,
+      error: 'Document Expired',
+      expired: true,
+      expiredAt: doc.expired_at ?? doc.expires_at,
+      title: doc.title,
+    };
+  }
+
   const mappedDoc = {
     id: String(doc._id),
     owner_id: ownerIdStr,
@@ -68,6 +103,9 @@ async function resolveDocumentAccess(
     mime_type: doc.mime_type,
     size_bytes: doc.size_bytes,
     storage_key: doc.storage_key,
+    expires_at: doc.expires_at ?? null,
+    expiry_status: (expired ? 'EXPIRED' : 'ACTIVE') as 'ACTIVE' | 'EXPIRED',
+    expired_at: doc.expired_at ?? null,
     created_at: doc.created_at,
     owner_name: doc.owner_id.name,
     owner_email: doc.owner_id.email,
@@ -104,10 +142,11 @@ export function createDocumentsRouter(config: AppConfig, storage: StorageAdapter
     limits: { fileSize: config.maxFileSizeBytes },
   });
 
-  // My Documents: separate owned and active shared lists
+  // My Documents: separate owned and active shared lists with live expiry status
   router.get('/', async (req: AuthenticatedRequest, res, next) => {
     try {
       const userId = req.user!.id;
+      const now = config.nowProvider();
 
       const ownedDocs = await DocumentModel.find({ owner_id: userId })
         .sort({ created_at: -1 })
@@ -120,15 +159,21 @@ export function createDocumentsRouter(config: AppConfig, storage: StorageAdapter
       ]);
       const countMap = new Map(activeCounts.map((c) => [String(c._id), c.count]));
 
-      const owned = ownedDocs.map((d) => ({
-        id: String(d._id),
-        title: d.title,
-        filename: d.filename,
-        mime_type: d.mime_type,
-        size_bytes: d.size_bytes,
-        created_at: d.created_at,
-        share_count: countMap.get(String(d._id)) ?? 0,
-      }));
+      const owned = ownedDocs.map((d) => {
+        const expired = isDocumentExpired(d, now);
+        return {
+          id: String(d._id),
+          title: d.title,
+          filename: d.filename,
+          mime_type: d.mime_type,
+          size_bytes: d.size_bytes,
+          expires_at: d.expires_at ?? null,
+          expiry_status: expired ? 'EXPIRED' : 'ACTIVE',
+          expired_at: expired ? d.expired_at ?? d.expires_at : null,
+          created_at: d.created_at,
+          share_count: countMap.get(String(d._id)) ?? 0,
+        };
+      });
 
       const sharedGrants = await PermissionModel.find({ user_id: userId, revoked_at: null })
         .sort({ updated_at: -1 })
@@ -139,6 +184,9 @@ export function createDocumentsRouter(config: AppConfig, storage: StorageAdapter
             filename: string;
             mime_type: string;
             size_bytes: number;
+            expires_at: Date | null;
+            expiry_status: 'ACTIVE' | 'EXPIRED';
+            expired_at: Date | null;
             created_at: Date;
             owner_id: { name: string; email: string };
           };
@@ -150,18 +198,24 @@ export function createDocumentsRouter(config: AppConfig, storage: StorageAdapter
 
       const shared = sharedGrants
         .filter((g) => g.document_id)
-        .map((g) => ({
-          id: String(g.document_id._id),
-          title: g.document_id.title,
-          filename: g.document_id.filename,
-          mime_type: g.document_id.mime_type,
-          size_bytes: g.document_id.size_bytes,
-          created_at: g.document_id.created_at,
-          permission: g.permission,
-          shared_at: g.updated_at,
-          owner_name: g.document_id.owner_id.name,
-          owner_email: g.document_id.owner_id.email,
-        }));
+        .map((g) => {
+          const expired = isDocumentExpired(g.document_id, now);
+          return {
+            id: String(g.document_id._id),
+            title: g.document_id.title,
+            filename: g.document_id.filename,
+            mime_type: g.document_id.mime_type,
+            size_bytes: g.document_id.size_bytes,
+            expires_at: g.document_id.expires_at ?? null,
+            expiry_status: expired ? 'EXPIRED' : 'ACTIVE',
+            expired_at: expired ? g.document_id.expired_at ?? g.document_id.expires_at : null,
+            created_at: g.document_id.created_at,
+            permission: g.permission,
+            shared_at: g.updated_at,
+            owner_name: g.document_id.owner_id.name,
+            owner_email: g.document_id.owner_id.email,
+          };
+        });
 
       res.json({ owned, shared });
     } catch (err) {
@@ -169,7 +223,7 @@ export function createDocumentsRouter(config: AppConfig, storage: StorageAdapter
     }
   });
 
-  // Upload: private by default
+  // Upload: private by default with optional expiry preset or custom UTC timestamp
   router.post('/', upload.single('file'), async (req: AuthenticatedRequest, res, next) => {
     if (!req.file) {
       res.status(400).json({ error: 'File is required' });
@@ -184,6 +238,27 @@ export function createDocumentsRouter(config: AppConfig, storage: StorageAdapter
         error: validationErr instanceof Error ? validationErr.message : 'Invalid uploaded file',
       });
       return;
+    }
+
+    const now = config.nowProvider();
+    const preset = String(req.body?.expiryPreset ?? 'none').trim();
+    const rawExpiresAt = req.body?.expiresAt ? String(req.body.expiresAt).trim() : null;
+
+    let expiresAt: Date | null = null;
+    if (preset && preset !== 'none' && preset !== 'custom') {
+      const ms = EXPIRY_PRESET_MS[preset];
+      if (!ms) {
+        res.status(400).json({ error: 'Invalid expiry preset' });
+        return;
+      }
+      expiresAt = new Date(now.getTime() + ms);
+    } else if (rawExpiresAt) {
+      const parsedDate = new Date(rawExpiresAt);
+      if (Number.isNaN(parsedDate.getTime()) || parsedDate.getTime() <= now.getTime()) {
+        res.status(400).json({ error: 'Expiry date and time must be in the future' });
+        return;
+      }
+      expiresAt = parsedDate;
     }
 
     const storageKey = crypto.randomUUID();
@@ -203,6 +278,9 @@ export function createDocumentsRouter(config: AppConfig, storage: StorageAdapter
         size_bytes: sizeBytes,
         checksum,
         storage_key: storageKey,
+        expires_at: expiresAt,
+        expiry_status: 'ACTIVE',
+        expired_at: null,
       });
 
       await recordAudit({
@@ -214,6 +292,17 @@ export function createDocumentsRouter(config: AppConfig, storage: StorageAdapter
         details: JSON.stringify({ filename, sizeBytes, mimeType }),
       });
 
+      if (expiresAt) {
+        await recordAudit({
+          actorId: req.user!.id,
+          actorEmail: req.user!.email,
+          action: 'DOCUMENT_EXPIRY_SET',
+          documentId: String(doc._id),
+          documentTitle: doc.title,
+          details: JSON.stringify({ expiresAt: expiresAt.toISOString(), preset }),
+        });
+      }
+
       res.status(201).json({
         document: {
           id: String(doc._id),
@@ -221,6 +310,9 @@ export function createDocumentsRouter(config: AppConfig, storage: StorageAdapter
           filename: doc.filename,
           mime_type: doc.mime_type,
           size_bytes: doc.size_bytes,
+          expires_at: doc.expires_at,
+          expiry_status: doc.expiry_status,
+          expired_at: doc.expired_at,
           created_at: doc.created_at,
           share_count: 0,
         },
@@ -231,11 +323,49 @@ export function createDocumentsRouter(config: AppConfig, storage: StorageAdapter
     }
   });
 
-  // Document metadata (G1)
+  // Document metadata (owner can inspect expired metadata; recipients receive 410 on expired)
   router.get('/:id', async (req: AuthenticatedRequest, res, next) => {
     try {
-      const access = await resolveDocumentAccess(String(req.params.id), req.user!.id);
+      const now = config.nowProvider();
+      const docId = String(req.params.id);
+      const access = await resolveDocumentAccess(docId, req.user!.id, now);
+
       if (!access.allowed) {
+        if (access.expired) {
+          const doc = await DocumentModel.findById(docId)
+            .populate<{ owner_id: { _id: mongoose.Types.ObjectId; name: string; email: string } }>(
+              'owner_id',
+              'name email'
+            )
+            .lean();
+          if (doc && String(doc.owner_id._id) === req.user!.id) {
+            res.json({
+              document: {
+                id: String(doc._id),
+                title: doc.title,
+                filename: doc.filename,
+                mime_type: doc.mime_type,
+                size_bytes: doc.size_bytes,
+                expires_at: doc.expires_at,
+                expiry_status: 'EXPIRED',
+                expired_at: doc.expired_at ?? doc.expires_at,
+                created_at: doc.created_at,
+                owner_name: doc.owner_id.name,
+                owner_email: doc.owner_id.email,
+              },
+              access: { role: 'owner', permission: 'none', expired: true },
+            });
+            return;
+          }
+          res.status(410).json({
+            error: 'Document Expired',
+            message: 'This document is no longer available because its configured availability period has ended.',
+            expired: true,
+            title: access.title,
+            expiredAt: access.expiredAt,
+          });
+          return;
+        }
         res.status(access.status).json({ error: access.error });
         return;
       }
@@ -248,22 +378,39 @@ export function createDocumentsRouter(config: AppConfig, storage: StorageAdapter
           filename: doc.filename,
           mime_type: doc.mime_type,
           size_bytes: doc.size_bytes,
+          expires_at: doc.expires_at,
+          expiry_status: doc.expiry_status,
+          expired_at: doc.expired_at,
           created_at: doc.created_at,
           owner_name: doc.owner_name,
           owner_email: doc.owner_email,
         },
-        access: { role, permission },
+        access: { role, permission, expired: false },
       });
     } catch (err) {
       next(err);
     }
   });
 
-  // View file inline (G1 + G2)
+  // View file inline (G1 + G2 + Authoritative Expiry Check)
   router.get('/:id/view', async (req: AuthenticatedRequest, res, next) => {
     try {
-      const access = await resolveDocumentAccess(String(req.params.id), req.user!.id);
+      const access = await resolveDocumentAccess(
+        String(req.params.id),
+        req.user!.id,
+        config.nowProvider()
+      );
       if (!access.allowed) {
+        if (access.expired) {
+          res.status(410).json({
+            error: 'Document Expired',
+            message: 'This document is no longer available because its configured availability period has ended.',
+            expired: true,
+            title: access.title,
+            expiredAt: access.expiredAt,
+          });
+          return;
+        }
         res.status(access.status).json({ error: access.error });
         return;
       }
@@ -296,11 +443,25 @@ export function createDocumentsRouter(config: AppConfig, storage: StorageAdapter
     }
   });
 
-  // Download file as attachment (G1 + G2 + G3)
+  // Download file as attachment (G1 + G2 + G3 + Authoritative Expiry Check)
   router.get('/:id/download', async (req: AuthenticatedRequest, res, next) => {
     try {
-      const access = await resolveDocumentAccess(String(req.params.id), req.user!.id);
+      const access = await resolveDocumentAccess(
+        String(req.params.id),
+        req.user!.id,
+        config.nowProvider()
+      );
       if (!access.allowed) {
+        if (access.expired) {
+          res.status(410).json({
+            error: 'Document Expired',
+            message: 'This document is no longer available because its configured availability period has ended.',
+            expired: true,
+            title: access.title,
+            expiredAt: access.expiredAt,
+          });
+          return;
+        }
         res.status(access.status).json({ error: access.error });
         return;
       }
@@ -333,6 +494,72 @@ export function createDocumentsRouter(config: AppConfig, storage: StorageAdapter
       res.setHeader('X-Content-Type-Options', 'nosniff');
 
       stream.pipe(res);
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  // Extend expiry time while document is still active (Owner-only)
+  router.patch('/:id/expiry', async (req: AuthenticatedRequest, res, next) => {
+    try {
+      const docId = String(req.params.id);
+      if (!mongoose.isValidObjectId(docId)) {
+        res.status(404).json({ error: 'Document not found' });
+        return;
+      }
+
+      const doc = await DocumentModel.findById(docId);
+      if (!doc) {
+        res.status(404).json({ error: 'Document not found' });
+        return;
+      }
+
+      if (String(doc.owner_id) !== req.user!.id) {
+        res.status(403).json({ error: 'Only the document owner can extend expiry' });
+        return;
+      }
+
+      const now = config.nowProvider();
+      if (isDocumentExpired(doc, now)) {
+        res.status(400).json({ error: 'Cannot extend an already expired document' });
+        return;
+      }
+
+      const parsed = extendExpirySchema.safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json({ error: parsed.error.issues[0]?.message || 'Invalid expiry timestamp' });
+        return;
+      }
+
+      const newExpiresAt = new Date(parsed.data.expiresAt);
+      if (newExpiresAt.getTime() <= now.getTime()) {
+        res.status(400).json({ error: 'New expiry date and time must be in the future' });
+        return;
+      }
+
+      const previousExpiresAt = doc.expires_at ? doc.expires_at.toISOString() : null;
+      doc.expires_at = newExpiresAt;
+      await doc.save();
+
+      await recordAudit({
+        actorId: req.user!.id,
+        actorEmail: req.user!.email,
+        action: 'DOCUMENT_EXPIRY_EXTENSION',
+        documentId: String(doc._id),
+        documentTitle: doc.title,
+        details: JSON.stringify({
+          previousExpiresAt,
+          newExpiresAt: newExpiresAt.toISOString(),
+        }),
+      });
+
+      res.json({
+        document: {
+          id: String(doc._id),
+          expires_at: doc.expires_at,
+          expiry_status: doc.expiry_status,
+        },
+      });
     } catch (err) {
       next(err);
     }
@@ -434,6 +661,10 @@ export function createDocumentsRouter(config: AppConfig, storage: StorageAdapter
       }
       if (String(doc.owner_id) !== req.user!.id && req.user!.role !== 'admin') {
         res.status(403).json({ error: 'Only the document owner or an admin can share this document' });
+        return;
+      }
+      if (isDocumentExpired(doc, config.nowProvider())) {
+        res.status(410).json({ error: 'Cannot share an expired document' });
         return;
       }
 

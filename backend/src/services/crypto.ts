@@ -31,19 +31,26 @@ export interface AuditHashPayload {
   timestampIso: string;
 }
 
-export function computeAuditHash(previousHash: string, payload: AuditHashPayload): string {
-  const canonical = JSON.stringify({
+export function computeAuditHash(
+  previousHash: string,
+  payload: AuditHashPayload,
+  includeResult = true
+): string {
+  const base: Record<string, unknown> = {
     previousHash: previousHash || 'GENESIS',
     actorId: payload.actorId ?? null,
     actorEmail: payload.actorEmail ?? null,
     action: payload.action,
-    result: payload.result ?? 'SUCCESS',
-    documentId: payload.documentId ?? null,
-    documentTitle: payload.documentTitle ?? null,
-    targetUserId: payload.targetUserId ?? null,
-    targetUserEmail: payload.targetUserEmail ?? null,
-    details: payload.details ?? null,
-    timestampIso: payload.timestampIso,
-  });
-  return crypto.createHash('sha256').update(canonical).digest('hex');
+  };
+  if (includeResult) {
+    base.result = payload.result ?? 'SUCCESS';
+  }
+  base.documentId = payload.documentId ?? null;
+  base.documentTitle = payload.documentTitle ?? null;
+  base.targetUserId = payload.targetUserId ?? null;
+  base.targetUserEmail = payload.targetUserEmail ?? null;
+  base.details = payload.details ?? null;
+  base.timestampIso = payload.timestampIso;
+
+  return crypto.createHash('sha256').update(JSON.stringify(base)).digest('hex');
 }

@@ -73,18 +73,23 @@ export async function verifyAuditChain(): Promise<AuditVerifyResult> {
       return { valid: false, totalEntries: rows.length, brokenAtSeq: row.seq };
     }
 
-    const recomputed = computeAuditHash(row.previous_hash, {
-      actorId: row.actor_id,
-      actorEmail: row.actor_email,
-      action: row.action,
-      result: row.result ?? 'SUCCESS',
-      documentId: row.document_id,
-      documentTitle: row.document_title,
-      targetUserId: row.target_user_id,
-      targetUserEmail: row.target_user_email,
-      details: row.details,
-      timestampIso: new Date(row.timestamp).toISOString(),
-    });
+    const hasResultInHash = Boolean(row.correlation_id);
+    const recomputed = computeAuditHash(
+      row.previous_hash,
+      {
+        actorId: row.actor_id,
+        actorEmail: row.actor_email,
+        action: row.action,
+        result: row.result ?? 'SUCCESS',
+        documentId: row.document_id,
+        documentTitle: row.document_title,
+        targetUserId: row.target_user_id,
+        targetUserEmail: row.target_user_email,
+        details: row.details,
+        timestampIso: new Date(row.timestamp).toISOString(),
+      },
+      hasResultInHash
+    );
 
     if (recomputed !== row.entry_hash) {
       return { valid: false, totalEntries: rows.length, brokenAtSeq: row.seq };

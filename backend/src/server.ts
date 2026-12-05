@@ -1,0 +1,47 @@
+import 'dotenv/config';
+import mongoose from 'mongoose';
+import { createApp } from './app';
+import { createConfig } from './config';
+
+async function main() {
+  const baseConfig = createConfig();
+  let mongoUri = baseConfig.mongoUri;
+  let memoryServer: { stop: () => Promise<boolean> } | null = null;
+
+  if (!baseConfig.isProduction) {
+    try {
+      await mongoose.connect(mongoUri, { serverSelectionTimeoutMS: 2000 });
+    } catch {
+      console.log('Local MongoDB not reachable; starting in-memory MongoDB for development...');
+      const { MongoMemoryServer } = await import('mongodb-memory-server');
+      const mongod = await MongoMemoryServer.create();
+      memoryServer = mongod;
+      mongoUri = mongod.getUri();
+      await mongoose.connect(mongoUri);
+    }
+  }
+
+  const { app, config } = await createApp({ mongoUri });
+
+  const server = app.listen(config.port, () => {
+    console.log(`TrustVault API listening on http://localhost:${config.port}`);
+  });
+
+  const shutdown = () => {
+    server.close(async () => {
+      await mongoose.disconnect();
+      if (memoryServer) {
+        await memoryServer.stop();
+      }
+      process.exit(0);
+    });
+  };
+
+  process.on('SIGINT', shutdown);
+  process.on('SIGTERM', shutdown);
+}
+
+main().catch((err) => {
+  console.error('Failed to start TrustVault:', err);
+  process.exit(1);
+});

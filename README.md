@@ -1,0 +1,46 @@
+# TrustVault
+
+Secure document-sharing system with **server-enforced authorization (G1)**, **immediate revocation (G2)**, **view vs. download permission enforcement (G3)**, **owner/admin-only management (G4)**, and a **tamper-evident, append-only audit trail (G5)**.
+
+## Tech Stack
+
+| Layer | Technology |
+|---|---|
+| Frontend | React + TypeScript + Vite |
+| Styling | Tailwind CSS |
+| Backend | Node.js + Express.js + TypeScript |
+| Database | MongoDB Atlas (Mongoose ODM) |
+| Authentication | Argon2id + Express Sessions (`connect-mongo`) |
+| File Storage | Private S3-compatible storage (`@aws-sdk/client-s3`) |
+| Validation | Zod |
+| Testing | `tsx --test` (`node:test`) + Supertest + `mongodb-memory-server` |
+| Deployment | Vercel (Frontend) + Render (Backend) |
+
+## Quick Start (Local Development)
+
+1. **Install dependencies**:
+   ```bash
+   npm --prefix backend install
+   npm --prefix frontend install
+   ```
+2. **Configure environment** (`backend/.env`):
+   Set `MONGODB_URI`, `SESSION_SECRET`, and (optionally) `S3_*` variables from `backend/.env.example`.
+3. **Run the security gate test suite** (uses `mongodb-memory-server`, no external DB needed):
+   ```bash
+   npm test
+   ```
+4. **Start dev servers**:
+   ```bash
+   npm --prefix backend run dev
+   npm --prefix frontend run dev
+   ```
+
+## Deployment (Vercel + Render + MongoDB Atlas + Private S3)
+
+- **Backend (Render)**: Configured via `render.yaml` (`rootDir: backend`, `npm install && npm run build`, `npm start`). Set `MONGODB_URI`, `SESSION_SECRET`, `FRONTEND_ORIGIN`, and `S3_*` environment variables in Render.
+- **Frontend (Vercel)**: Configured via `vercel.json`. Update the `/api/*` rewrite destination in `vercel.json` to your Render backend URL so `/api/*` requests stay same-origin for `HttpOnly` session cookies.
+
+## Security Documentation
+
+- [THREATS.md](./THREATS.md) — Threat model and test mapping
+- [PROMPTS.md](./PROMPTS.md) — AI prompt/correction log

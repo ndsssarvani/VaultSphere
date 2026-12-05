@@ -27,7 +27,8 @@ body {
 }
 
 .bg-slate-900 {
-  background-color: var(--tv-surface) !important;
+  background: linear-gradient(145deg, rgba(9, 18, 24, 0.9), rgba(6, 16, 22, 0.95)) !important;
+  backdrop-filter: blur(10px);
 }
 
 .bg-slate-800 {

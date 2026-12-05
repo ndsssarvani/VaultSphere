@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ShieldCheck, CheckCircle2, AlertTriangle, Lock } from 'lucide-react';
 import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
+import { VaultBackdrop } from '../components/VaultBackdrop';
 
 const GATES = [
   {
@@ -82,8 +83,9 @@ export const SecurityPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 p-6">
-      <div className="max-w-5xl mx-auto space-y-6">
+    <div className="relative min-h-screen bg-[#050c11] text-[#e8dfd4] p-6 sm:p-10">
+      <VaultBackdrop />
+      <div className="relative z-10 max-w-6xl mx-auto space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold text-white flex items-center gap-2">

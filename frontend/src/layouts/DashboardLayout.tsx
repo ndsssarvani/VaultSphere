@@ -10,6 +10,7 @@ import {
   LogOut,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { VaultBackdrop } from '../components/VaultBackdrop';
 
 const navItems = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -30,8 +31,9 @@ export const DashboardLayout: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
-      <header className="bg-slate-900 border-b border-slate-800 px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+    <div className="relative min-h-screen bg-[#050c11] text-[#e8dfd4] flex flex-col">
+      <VaultBackdrop />
+      <header className="relative z-10 bg-slate-900 border-b border-slate-800 px-6 sm:px-10 py-4 flex flex-wrap items-center justify-between gap-4">
         <NavLink to="/dashboard" className="flex items-center gap-3 tv-mono text-sm tracking-[0.35em] text-white">
           <svg viewBox="0 0 40 60" className="w-6 h-9 fill-none stroke-current" strokeWidth="1" aria-hidden="true">
             <ellipse cx="20" cy="29" rx="15" ry="18" />
@@ -76,9 +78,14 @@ export const DashboardLayout: React.FC = () => {
         </div>
       </header>
 
-      <main className="flex-1 max-w-6xl w-full mx-auto p-6">
+      <main className="relative z-10 flex-1 w-full max-w-7xl mx-auto px-6 sm:px-10 py-7">
         <Outlet />
       </main>
+
+      <footer className="relative z-10 px-6 sm:px-10 py-4 border-t border-[rgba(216,220,213,0.14)] flex flex-wrap items-center justify-between gap-4 tv-mono text-[10px] uppercase tracking-[0.18em] text-[#819096]">
+        <span>TRUSTVΛULT // ZERO-TRUST DOCUMENT PROTOCOL</span>
+        <span>PRIVATE STORAGE · INSTANT REVOCATION · APPEND-ONLY LEDGER</span>
+      </footer>
     </div>
   );
 };

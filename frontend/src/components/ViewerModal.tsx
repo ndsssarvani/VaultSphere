@@ -80,9 +80,9 @@ export const ViewerModal: React.FC<ViewerModalProps> = ({ docId, onClose }) => {
   const viewUrl = `/api/documents/${docId}/view`;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
-      <div className="w-full max-w-4xl bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-2xl flex flex-col gap-4 max-h-[90vh]">
-        <div className="flex items-start justify-between gap-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 sm:p-5">
+      <div className="w-full max-w-5xl bg-slate-900 border border-slate-800 rounded-xl p-4 sm:p-5 shadow-2xl flex flex-col gap-3 h-[88vh] max-h-[88vh] overflow-hidden">
+        <div className="shrink-0 flex items-start justify-between gap-4 pb-3 border-b border-slate-800">
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="text-lg font-semibold text-white">
@@ -124,7 +124,7 @@ export const ViewerModal: React.FC<ViewerModalProps> = ({ docId, onClose }) => {
           </div>
         </div>
 
-        <div className="bg-slate-950 border border-slate-800 rounded-lg p-4 overflow-auto min-h-[340px] max-h-[68vh]">
+        <div className="flex-1 min-h-0 bg-slate-950 border border-slate-800 rounded-lg p-3 sm:p-4 overflow-auto">
           {expiredInfo ? (
             <div className="flex flex-col items-center justify-center text-center py-16 px-4 space-y-3">
               <div className="w-12 h-12 rounded-full bg-slate-800 flex items-center justify-center text-slate-400">
@@ -163,7 +163,7 @@ export const ViewerModal: React.FC<ViewerModalProps> = ({ docId, onClose }) => {
           ) : details.document.mime_type.startsWith('image/') ? (
             <img src={viewUrl} alt={details.document.title} className="max-w-full mx-auto rounded" />
           ) : details.document.mime_type === 'application/pdf' ? (
-            <iframe src={`${viewUrl}#toolbar=0`} className="w-full h-[60vh] bg-white rounded" />
+            <iframe src={`${viewUrl}#toolbar=0`} className="w-full h-full min-h-[55vh] bg-white rounded" />
           ) : textContent !== null ? (
             <pre className="text-xs font-mono text-slate-200 whitespace-pre-wrap break-words">
               {textContent}

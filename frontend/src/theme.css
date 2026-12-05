@@ -1,4 +1,5 @@
 :root {
+  color-scheme: dark;
   --tv-ink: #050c11;
   --tv-surface: #091218;
   --tv-surface-2: #0a171e;
@@ -85,8 +86,23 @@ table thead th,
 
 input,
 select {
+  color-scheme: dark;
+  background-color: #051016 !important;
+  color: var(--tv-paper) !important;
   border-color: rgba(156, 193, 192, 0.32) !important;
   border-radius: 2px !important;
+}
+
+select option,
+select optgroup {
+  background-color: #051016 !important;
+  color: #e8dfd4 !important;
+}
+
+input[type='date']::-webkit-calendar-picker-indicator,
+input[type='time']::-webkit-calendar-picker-indicator {
+  filter: invert(0.88);
+  cursor: pointer;
 }
 
 input:focus,

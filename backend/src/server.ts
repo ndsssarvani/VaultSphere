@@ -14,7 +14,8 @@ async function main() {
       await mongoose.connect(mongoUri, { serverSelectionTimeoutMS: 2000 });
     } catch {
       console.log('Local MongoDB not reachable; starting in-memory MongoDB for development...');
-      const { MongoMemoryServer } = await import('mongodb-memory-server');
+      const modName = 'mongodb-memory-server';
+      const { MongoMemoryServer } = await import(modName);
       const mongod = await MongoMemoryServer.create();
       memoryServer = mongod;
       mongoUri = mongod.getUri();

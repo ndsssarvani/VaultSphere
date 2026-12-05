@@ -1,6 +1,7 @@
 node_modules/
 dist/
 .env
-storage/
+/storage/
+/backend/storage/
 *.db
 .DS_Store

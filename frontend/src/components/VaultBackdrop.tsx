@@ -66,16 +66,28 @@ export const VaultBackdrop: React.FC = () => {
       <img
         src="/landing-pages/aura-2026-11-24/21afe430796bfb11e5afeb34.webp"
         alt=""
-        className="tv-nebula-drift w-full h-full object-cover opacity-25"
+        className="tv-nebula-drift w-full h-full object-cover opacity-35"
+      />
+      <img
+        src="/landing-pages/aura-2026-11-24/128218fabc8ee95b5358b2e0.webp"
+        alt=""
+        className="tv-planet-drift absolute inset-0 w-full h-full object-cover opacity-30"
       />
       <div
-        className="tv-corona-breathe absolute left-0 right-0 bottom-0 h-[40%]"
+        className="tv-corona-breathe absolute left-0 right-0 bottom-0 h-[42%]"
         style={{
           background:
-            'radial-gradient(ellipse at 50% 100%, rgba(58, 213, 228, 0.12), transparent 68%)',
+            'radial-gradient(ellipse at 50% 100%, rgba(58, 213, 228, 0.16), transparent 68%)',
         }}
       />
-      <canvas ref={canvasRef} className="absolute inset-0 w-full h-full opacity-55" />
+      <div
+        className="tv-scan-sweep absolute left-[3%] right-[3%] h-px"
+        style={{
+          background: 'rgba(155, 206, 212, 0.18)',
+          boxShadow: '0 0 12px rgba(147, 228, 228, 0.35)',
+        }}
+      />
+      <canvas ref={canvasRef} className="absolute inset-0 w-full h-full opacity-65" />
     </div>
   );
 };

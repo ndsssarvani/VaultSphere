@@ -119,6 +119,7 @@ export const AuditPanel: React.FC<AuditPanelProps> = ({ ownedDocs, initialDocId 
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-slate-800 text-xs uppercase text-slate-400">
+                <th className="py-2.5 px-2">Event ID</th>
                 <th className="py-2.5 px-2">When</th>
                 <th className="py-2.5 px-2">Actor</th>
                 <th className="py-2.5 px-2">Action</th>
@@ -129,6 +130,9 @@ export const AuditPanel: React.FC<AuditPanelProps> = ({ ownedDocs, initialDocId 
             <tbody className="divide-y divide-slate-800/70">
               {logs.map((log) => (
                 <tr key={log.id} className="hover:bg-slate-800/30">
+                  <td className="py-2.5 px-2 font-mono text-xs text-slate-500" title={log.id}>
+                    {log.id.slice(0, 8)}
+                  </td>
                   <td className="py-2.5 px-2 text-xs text-slate-400 whitespace-nowrap">
                     {new Date(log.timestamp).toLocaleString()}
                   </td>

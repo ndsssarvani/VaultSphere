@@ -47,6 +47,12 @@ Secure document-sharing system with **server-enforced authorization (G1)**, **im
 - **Retention Separation**: Expiration blocks all application access to file contents while preserving document metadata and the append-only audit trail. Physical file deletion is not performed automatically on expiry so audit history remains verifiable.
 - **MongoDB Atlas Backup & Least-Privilege Policy**: Enable MongoDB Atlas automated snapshots on your cluster for point-in-time recovery, and restrict the application's audit-writing database role to `insert` and `find` on `audit_logs` (no `update` or `delete` privileges). Daily dashboard refresh only changes the frontend query window and never deletes historical records.
 
+## Live Deployment & Repository
+
+- **Live Frontend (Vercel)**: https://trust-vault-ten-peach.vercel.app
+- **Live Backend API (Render)**: https://trustvault-bapd.onrender.com
+- **GitHub Repository**: https://github.com/ndsssarvani/TrustVault
+
 ## Security Documentation
 
 - [THREATS.md](./THREATS.md) — Threat model and test mapping

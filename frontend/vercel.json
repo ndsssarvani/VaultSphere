@@ -4,7 +4,7 @@
   "rewrites": [
     {
       "source": "/api/(.*)",
-      "destination": "https://trustvault-api.onrender.com/api/$1"
+      "destination": "https://trustvault-bapd.onrender.com/api/$1"
     },
     {
       "source": "/((?!api/|landing-pages/|assets/).*)",

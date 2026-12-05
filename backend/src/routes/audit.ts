@@ -1,5 +1,6 @@
 import express from 'express';
 import mongoose from 'mongoose';
+import { AppConfig } from '../config';
 import { AuthenticatedRequest, AuthenticatedUser, requireAuth } from '../middleware/auth';
 import { AuditLogModel } from '../models/AuditLog';
 import { DocumentModel } from '../models/Document';
@@ -30,6 +31,52 @@ function escapeCsv(val: unknown): string {
   return s;
 }
 
+function normalizeTimeZone(tz?: string): string {
+  const candidate = tz || 'Asia/Kolkata';
+  try {
+    Intl.DateTimeFormat(undefined, { timeZone: candidate });
+    return candidate;
+  } catch {
+    return 'Asia/Kolkata';
+  }
+}
+
+/**
+ * Compute UTC start/end Date boundaries for a calendar day in a given IANA timezone.
+ */
+function getTimezoneDayBoundsUtc(
+  now: Date,
+  timeZone: string,
+  dayOffset = 0
+): { startUtc: Date; endUtc: Date; dateLabel: string } {
+  // Format YYYY-MM-DD in target timezone
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(now);
+
+  const year = Number(parts.find((p) => p.type === 'year')?.value);
+  const month = Number(parts.find((p) => p.type === 'month')?.value);
+  const day = Number(parts.find((p) => p.type === 'day')?.value);
+
+  // Target calendar day at 00:00 UTC as a reference point, then subtract timezone offset
+  const refUtc = new Date(Date.UTC(year, month - 1, day + dayOffset, 0, 0, 0, 0));
+  const tzString = refUtc.toLocaleString('en-US', { timeZone, hour12: false });
+  const utcString = refUtc.toLocaleString('en-US', { timeZone: 'UTC', hour12: false });
+  const offsetMs = new Date(tzString).getTime() - new Date(utcString).getTime();
+
+  const startUtc = new Date(refUtc.getTime() - offsetMs);
+  const endUtc = new Date(startUtc.getTime() + 24 * 60 * 60 * 1000);
+  const dateLabel = `${refUtc.getUTCFullYear()}-${String(refUtc.getUTCMonth() + 1).padStart(
+    2,
+    '0'
+  )}-${String(refUtc.getUTCDate()).padStart(2, '0')}`;
+
+  return { startUtc, endUtc, dateLabel };
+}
+
 async function isAuthorizedForDocumentHistory(
   user: AuthenticatedUser,
   documentId: string
@@ -55,7 +102,6 @@ async function isAuthorizedForDocumentHistory(
     }
   }
 
-  // Fallback for deleted documents: preserve audit history ownership via historical upload event
   const uploadEvent = await AuditLogModel.findOne({
     document_id: documentId,
     action: 'upload',
@@ -78,15 +124,32 @@ async function isAuthorizedForDocumentHistory(
 
 function applyFilterConditions(
   filter: Record<string, unknown>,
+  now: Date,
   params: {
     action?: string;
     category?: string;
     search?: string;
     datePreset?: string;
+    timezone?: string;
     from?: string;
     to?: string;
   }
 ) {
+  const timeZone = normalizeTimeZone(params.timezone);
+  let dateWindow: {
+    preset: string;
+    timeZone: string;
+    dateLabel: string | null;
+    startUtc: string | null;
+    endUtc: string | null;
+  } = {
+    preset: params.datePreset || 'all',
+    timeZone,
+    dateLabel: null,
+    startUtc: null,
+    endUtc: null,
+  };
+
   if (params.action) {
     filter.action = params.action;
   } else if (params.category && params.category !== 'all') {
@@ -100,12 +163,29 @@ function applyFilterConditions(
   }
 
   if (params.datePreset && params.datePreset !== 'all') {
-    const now = new Date();
     const tsRange: Record<string, Date> = {};
     if (params.datePreset === 'today') {
-      const start = new Date(now);
-      start.setUTCHours(0, 0, 0, 0);
-      tsRange.$gte = start;
+      const bounds = getTimezoneDayBoundsUtc(now, timeZone, 0);
+      tsRange.$gte = bounds.startUtc;
+      tsRange.$lt = bounds.endUtc;
+      dateWindow = {
+        preset: 'today',
+        timeZone,
+        dateLabel: bounds.dateLabel,
+        startUtc: bounds.startUtc.toISOString(),
+        endUtc: bounds.endUtc.toISOString(),
+      };
+    } else if (params.datePreset === 'yesterday') {
+      const bounds = getTimezoneDayBoundsUtc(now, timeZone, -1);
+      tsRange.$gte = bounds.startUtc;
+      tsRange.$lt = bounds.endUtc;
+      dateWindow = {
+        preset: 'yesterday',
+        timeZone,
+        dateLabel: bounds.dateLabel,
+        startUtc: bounds.startUtc.toISOString(),
+        endUtc: bounds.endUtc.toISOString(),
+      };
     } else if (params.datePreset === '7d') {
       tsRange.$gte = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
     } else if (params.datePreset === '30d') {
@@ -139,11 +219,14 @@ function applyFilterConditions(
     }
     filter.$or = orList;
   }
+
+  return dateWindow;
 }
 
-export function createAuditRouter() {
+export function createAuditRouter(config?: AppConfig) {
   const router = express.Router();
   router.use(requireAuth);
+  const nowProvider = config?.nowProvider ?? (() => new Date());
 
   // Global & filtered activity history (owner-scoped or admin)
   router.get('/', async (req: AuthenticatedRequest, res, next) => {
@@ -154,7 +237,7 @@ export function createAuditRouter() {
         return;
       }
 
-      const { documentId, action, category, search, datePreset, from, to, page, limit } =
+      const { documentId, action, category, search, datePreset, timezone, from, to, page, limit } =
         parsed.data;
       const filter: Record<string, unknown> = {};
 
@@ -186,7 +269,15 @@ export function createAuditRouter() {
         filter.document_id = documentId;
       }
 
-      applyFilterConditions(filter, { action, category, search, datePreset, from, to });
+      const dateWindow = applyFilterConditions(filter, nowProvider(), {
+        action,
+        category,
+        search,
+        datePreset,
+        timezone,
+        from,
+        to,
+      });
 
       const skip = (page - 1) * limit;
       const [total, logs, integrity] = await Promise.all([
@@ -203,6 +294,7 @@ export function createAuditRouter() {
           total,
           totalPages: Math.max(1, Math.ceil(total / limit)),
         },
+        dateWindow,
         integrity,
       });
     } catch (err) {
@@ -226,9 +318,18 @@ export function createAuditRouter() {
         return;
       }
 
-      const { action, category, search, datePreset, from, to, page, limit } = parsed.data;
+      const { action, category, search, datePreset, timezone, from, to, page, limit } =
+        parsed.data;
       const filter: Record<string, unknown> = { document_id: documentId };
-      applyFilterConditions(filter, { action, category, search, datePreset, from, to });
+      const dateWindow = applyFilterConditions(filter, nowProvider(), {
+        action,
+        category,
+        search,
+        datePreset,
+        timezone,
+        from,
+        to,
+      });
 
       const skip = (page - 1) * limit;
       const [total, logs, integrity] = await Promise.all([
@@ -246,6 +347,7 @@ export function createAuditRouter() {
           total,
           totalPages: Math.max(1, Math.ceil(total / limit)),
         },
+        dateWindow,
         integrity,
       });
     } catch (err) {

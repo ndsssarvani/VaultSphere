@@ -56,7 +56,8 @@ export const auditQuerySchema = z.object({
     ])
     .optional(),
   search: z.string().trim().max(120).optional(),
-  datePreset: z.enum(['all', 'today', '7d', '30d', 'custom']).optional(),
+  datePreset: z.enum(['all', 'today', 'yesterday', '7d', '30d', 'custom']).optional(),
+  timezone: z.string().trim().max(64).optional(),
   from: z.string().trim().optional(),
   to: z.string().trim().optional(),
   page: z.coerce.number().int().min(1).default(1),

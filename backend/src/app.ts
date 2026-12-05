@@ -71,7 +71,7 @@ export async function createApp(overrides: Partial<AppConfig> = {}): Promise<App
 
   app.use('/api/auth', createAuthRouter(config));
   app.use('/api/documents', createDocumentsRouter(config, storage));
-  app.use('/api/audit', createAuditRouter());
+  app.use('/api/audit', createAuditRouter(config));
 
   // Serve built React frontend if present (never serves private storage)
   const frontendDist = path.resolve(__dirname, '../../frontend/dist');

@@ -24,6 +24,7 @@ export const auditQuerySchema = z.object({
     .enum([
       'register',
       'login',
+      'LOGIN_FAILED',
       'logout',
       'upload',
       'share',

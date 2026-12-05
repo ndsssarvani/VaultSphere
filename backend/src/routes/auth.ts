@@ -80,12 +80,26 @@ export function createAuthRouter(config: AppConfig) {
       const { email, password } = parsed.data;
       const user = await UserModel.findOne({ email });
       if (!user) {
+        await recordAudit({
+          actorId: null,
+          actorEmail: email,
+          action: 'LOGIN_FAILED',
+          result: 'DENIED',
+          details: JSON.stringify({ reason: 'USER_NOT_FOUND' }),
+        });
         res.status(401).json({ error: 'Invalid email or password' });
         return;
       }
 
       const valid = await verifyPassword(password, user.password_hash);
       if (!valid) {
+        await recordAudit({
+          actorId: String(user._id),
+          actorEmail: user.email,
+          action: 'LOGIN_FAILED',
+          result: 'DENIED',
+          details: JSON.stringify({ reason: 'INVALID_PASSWORD' }),
+        });
         res.status(401).json({ error: 'Invalid email or password' });
         return;
       }

@@ -67,8 +67,20 @@ export interface AuditVerifyResult {
 export async function verifyAuditChain(): Promise<AuditVerifyResult> {
   const rows = await AuditLogModel.find().sort({ seq: 1 }).lean();
   let expectedPrev = 'GENESIS';
+  let expectedSeq = 1;
+  const seenIds = new Set<string>();
 
   for (const row of rows) {
+    const idStr = String(row._id);
+    if (seenIds.has(idStr)) {
+      return { valid: false, totalEntries: rows.length, brokenAtSeq: row.seq };
+    }
+    seenIds.add(idStr);
+
+    if (row.seq !== expectedSeq) {
+      return { valid: false, totalEntries: rows.length, brokenAtSeq: expectedSeq };
+    }
+
     if (row.previous_hash !== expectedPrev) {
       return { valid: false, totalEntries: rows.length, brokenAtSeq: row.seq };
     }
@@ -95,6 +107,7 @@ export async function verifyAuditChain(): Promise<AuditVerifyResult> {
       return { valid: false, totalEntries: rows.length, brokenAtSeq: row.seq };
     }
     expectedPrev = row.entry_hash;
+    expectedSeq += 1;
   }
 
   return { valid: true, totalEntries: rows.length, brokenAtSeq: null };

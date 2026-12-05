@@ -3,6 +3,7 @@ import mongoose, { Schema, Document as MongoDoc } from 'mongoose';
 export type AuditActionType =
   | 'register'
   | 'login'
+  | 'LOGIN_FAILED'
   | 'logout'
   | 'upload'
   | 'share'
@@ -45,6 +46,7 @@ const AuditLogSchema = new Schema<IAuditLog>(
       enum: [
         'register',
         'login',
+        'LOGIN_FAILED',
         'logout',
         'upload',
         'share',

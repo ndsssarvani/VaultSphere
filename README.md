@@ -45,6 +45,7 @@ Secure document-sharing system with **server-enforced authorization (G1)**, **im
 - **Authoritative Expiry**: Owners can set a preset duration (`1h` to `30d`), a custom future date/time (stored in UTC), or `No Expiry`. Once `now >= expires_at`, the backend immediately denies all `/view` and `/download` requests (`410 Document Expired`) for owners and recipients alike, even before the background scheduler runs.
 - **Idempotent Background Worker**: `backend/src/services/expiryWorker.ts` periodically transitions expired documents to `EXPIRED` atomically and emits exactly one `DOCUMENT_EXPIRED` audit event.
 - **Retention Separation**: Expiration blocks all application access to file contents while preserving document metadata and the append-only audit trail. Physical file deletion is not performed automatically on expiry so audit history remains verifiable.
+- **MongoDB Atlas Backup & Least-Privilege Policy**: Enable MongoDB Atlas automated snapshots on your cluster for point-in-time recovery, and restrict the application's audit-writing database role to `insert` and `find` on `audit_logs` (no `update` or `delete` privileges). Daily dashboard refresh only changes the frontend query window and never deletes historical records.
 
 ## Security Documentation
 

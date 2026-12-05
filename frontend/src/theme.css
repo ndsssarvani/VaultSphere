@@ -93,3 +93,95 @@ select:focus {
   outline: 1px solid var(--tv-accent) !important;
   border-color: var(--tv-accent) !important;
 }
+
+/* Landing-page matched animations for Auth & Vault pages */
+@keyframes tv-signal-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes tv-shuttle-float {
+  from {
+    transform: translate3d(0, -4px, 0);
+  }
+  to {
+    transform: translate3d(0, 6px, 0);
+  }
+}
+
+@keyframes tv-corona-breathe {
+  from {
+    opacity: 0.35;
+    filter: blur(3px);
+  }
+  to {
+    opacity: 0.8;
+    filter: blur(0);
+  }
+}
+
+@keyframes tv-orbit-spin {
+  to {
+    transform: rotateX(60deg) rotateZ(360deg);
+  }
+}
+
+@keyframes tv-orbit-spin-rev {
+  to {
+    transform: rotateX(65deg) rotateY(35deg) rotateZ(-360deg);
+  }
+}
+
+.tv-signal-1 {
+  animation: tv-signal-arrive 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.tv-signal-2 {
+  animation: tv-signal-arrive 1.05s 0.12s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.tv-signal-3 {
+  animation: tv-signal-arrive 1.15s 0.22s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.tv-shuttle-float {
+  animation: tv-shuttle-float 6.5s ease-in-out infinite alternate;
+}
+
+.tv-corona-breathe {
+  animation: tv-corona-breathe 7s ease-in-out infinite alternate;
+}
+
+.tv-orbit-1 {
+  transform: rotateX(60deg);
+  animation: tv-orbit-spin 32s linear infinite;
+}
+
+.tv-orbit-2 {
+  transform: rotateX(65deg) rotateY(35deg);
+  animation: tv-orbit-spin-rev 44s linear infinite;
+}
+
+.tv-scan-panel {
+  background: linear-gradient(145deg, rgba(6, 21, 28, 0.92), rgba(5, 18, 26, 0.96));
+  border: 1px solid rgba(154, 193, 192, 0.45);
+  box-shadow: 0 25px 65px rgba(1, 5, 8, 0.82), 0 0 40px rgba(80, 197, 204, 0.08);
+  backdrop-filter: blur(14px);
+  position: relative;
+}
+
+.tv-scan-panel::before {
+  content: '';
+  position: absolute;
+  inset: 9px;
+  border: 1px solid rgba(152, 187, 186, 0.15);
+  pointer-events: none;
+}

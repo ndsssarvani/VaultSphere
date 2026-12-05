@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff } from 'lucide-react';
 import { api, User } from '../api/client';
 import { useAuth } from '../context/AuthContext';
+import { AuthShell } from '../components/AuthShell';
 
 export const LoginPage: React.FC = () => {
   const { setUser } = useAuth();
@@ -34,37 +35,37 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-6 bg-slate-950">
-      <div className="w-full max-w-md bg-slate-900 border border-slate-800 p-8 shadow-2xl space-y-6">
-        <Link to="/" className="flex items-center gap-3">
-          <svg viewBox="0 0 40 60" className="w-7 h-10 fill-none stroke-current text-white" strokeWidth="1" aria-hidden="true">
-            <ellipse cx="20" cy="29" rx="15" ry="18" />
-            <ellipse cx="20" cy="29" rx="11" ry="18" />
-            <path d="M20 2v56M24 9v40M16 12v35" />
-          </svg>
-          <div>
-            <p className="tv-mono text-[10px] uppercase text-cyan-400">Vault Access</p>
-            <h1 className="text-2xl font-light text-white tracking-tight">
-              Enter <em className="font-serif text-[#a6b4b5]">TrustVault.</em>
-            </h1>
-          </div>
-        </Link>
+    <AuthShell
+      eyebrow="Authentication // Gate G1"
+      titleTop="Enter the"
+      titleAccent="Vault."
+      subtitle="Authenticate with your registered credentials to access private documents, manage view/download permissions, and inspect your tamper-evident audit trail."
+    >
+      <div className="space-y-5 relative z-10">
+        <div>
+          <p className="tv-mono text-[10px] uppercase text-[#9fc4c5]">Session Verification / 001</p>
+          <h2 className="text-2xl font-light text-[#e8dfd4] mt-1">Log In</h2>
+        </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-medium text-slate-400 mb-1">Email Address</label>
+            <label className="tv-mono block text-[10px] uppercase text-[#819096] mb-1.5">
+              Email Address
+            </label>
             <input
               type="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="alice@company.com"
-              className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full bg-[#051016] border px-3.5 py-2.5 text-sm text-[#e8dfd4]"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-400 mb-1">Password</label>
+            <label className="tv-mono block text-[10px] uppercase text-[#819096] mb-1.5">
+              Password
+            </label>
             <div className="relative">
               <input
                 type={showPassword ? 'text' : 'password'}
@@ -72,13 +73,13 @@ export const LoginPage: React.FC = () => {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter your password"
-                className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 pr-10 text-sm text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full bg-[#051016] border px-3.5 py-2.5 pr-10 text-sm text-[#e8dfd4]"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
                 aria-label="Toggle password visibility"
-                className="absolute right-2.5 top-2 text-slate-400 hover:text-slate-200"
+                className="absolute right-3 top-2.5 text-[#819096] hover:text-[#e8dfd4]"
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -86,7 +87,7 @@ export const LoginPage: React.FC = () => {
           </div>
 
           {error && (
-            <div className="bg-red-500/10 border border-red-500/30 text-red-300 text-sm rounded-lg px-3 py-2">
+            <div className="bg-red-500/10 border border-red-500/35 text-red-300 text-xs px-3 py-2">
               {error}
             </div>
           )}
@@ -94,19 +95,19 @@ export const LoginPage: React.FC = () => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-semibold py-2.5 rounded-lg text-sm transition cursor-pointer"
+            className="w-full bg-blue-600 py-3 text-xs font-semibold cursor-pointer disabled:opacity-50"
           >
-            {loading ? 'Signing in...' : 'Log In'}
+            {loading ? 'Authenticating...' : 'Authenticate & Enter ↗'}
           </button>
         </form>
 
-        <p className="text-center text-xs text-slate-400">
-          Don&apos;t have an account?{' '}
-          <Link to="/register" className="text-blue-400 hover:underline font-semibold">
-            Sign Up
+        <p className="tv-mono text-center text-[10px] uppercase text-[#819096] pt-1">
+          New to TrustVault?{' '}
+          <Link to="/register" className="text-[#9cd9dc] hover:underline">
+            Create Account
           </Link>
         </p>
       </div>
-    </div>
+    </AuthShell>
   );
 };

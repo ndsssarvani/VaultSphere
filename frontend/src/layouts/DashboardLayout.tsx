@@ -35,7 +35,7 @@ export const DashboardLayout: React.FC = () => {
       <VaultBackdrop />
 
       {/* Top Header (Desktop: single row with nav; Mobile: clean brand + user + logout) */}
-      <header className="relative z-20 bg-slate-900 border-b border-slate-800 px-4 sm:px-8 py-4 sm:py-5 flex items-center justify-between gap-3">
+      <header className="relative z-20 bg-slate-900 border-b border-slate-800 px-4 sm:px-8 py-5 sm:py-6 flex items-center justify-between gap-3">
         <NavLink
           to="/dashboard"
           className="shrink-0 flex items-center gap-2.5 tv-mono text-xs sm:text-sm tracking-[0.25em] sm:tracking-[0.28em] text-white"

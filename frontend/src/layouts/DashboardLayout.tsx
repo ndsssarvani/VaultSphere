@@ -93,8 +93,8 @@ export const DashboardLayout: React.FC = () => {
         </div>
       </header>
 
-      {/* Main Content (extra bottom padding on mobile for fixed app tab bar) */}
-      <main className="relative z-10 flex-1 w-full max-w-7xl mx-auto px-4 sm:px-10 py-5 sm:py-7 pb-24 lg:pb-8">
+      {/* Main Content (full screen width, extra bottom padding on mobile for fixed app tab bar) */}
+      <main className="relative z-10 flex-1 w-full px-4 sm:px-8 lg:px-10 py-5 sm:py-7 pb-24 lg:pb-8">
         <Outlet />
       </main>
 

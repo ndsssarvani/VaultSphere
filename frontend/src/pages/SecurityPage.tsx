@@ -85,7 +85,7 @@ export const SecurityPage: React.FC = () => {
   return (
     <div className="relative min-h-screen bg-[#050c11] text-[#e8dfd4] p-6 sm:p-10">
       <VaultBackdrop />
-      <div className="relative z-10 max-w-6xl mx-auto space-y-6">
+      <div className="relative z-10 w-full space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold text-white flex items-center gap-2">

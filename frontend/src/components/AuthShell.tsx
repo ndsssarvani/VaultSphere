@@ -89,46 +89,61 @@ export const AuthShell: React.FC<AuthShellProps> = ({
       }}
       onPointerLeave={() => setPointer({ x: 0, y: 0 })}
     >
-      {/* Background: Starfield, Planet & Floating Shuttle */}
+      {/* Background: Full-Screen Animated Starfield, Planet, Corona & Floating Shuttle */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        <img
-          src="/landing-pages/aura-2026-11-24/21afe430796bfb11e5afeb34.webp"
-          alt=""
-          className="absolute inset-0 w-full h-full object-cover opacity-75"
+        <div
+          className="absolute inset-0"
           style={{
-            transform: `translate3d(${pointer.x * 0.4}px, ${pointer.y * 0.4}px, 0) scale(1.06)`,
+            transform: `translate3d(${pointer.x * 0.45}px, ${pointer.y * 0.45}px, 0)`,
             transition: 'transform 1.2s cubic-bezier(.16,1,.3,1)',
           }}
-        />
-        <img
-          src="/landing-pages/aura-2026-11-24/128218fabc8ee95b5358b2e0.webp"
-          alt=""
-          className="absolute inset-0 w-full h-full object-cover opacity-55"
+        >
+          <img
+            src="/landing-pages/aura-2026-11-24/21afe430796bfb11e5afeb34.webp"
+            alt=""
+            className="tv-nebula-drift w-full h-full object-cover opacity-90"
+          />
+        </div>
+        <div
+          className="absolute inset-0"
           style={{
-            transform: `translate3d(${pointer.x * -0.5}px, ${pointer.y * -0.5}px, 0) scale(1.04)`,
+            transform: `translate3d(${pointer.x * -0.55}px, ${pointer.y * -0.55}px, 0)`,
             transition: 'transform 1.4s cubic-bezier(.16,1,.3,1)',
           }}
-        />
+        >
+          <img
+            src="/landing-pages/aura-2026-11-24/128218fabc8ee95b5358b2e0.webp"
+            alt=""
+            className="tv-planet-drift w-full h-full object-cover opacity-75"
+          />
+        </div>
         <div
-          className="tv-corona-breathe absolute left-0 right-0 bottom-[10%] h-[36%]"
+          className="tv-corona-breathe absolute left-0 right-0 bottom-[10%] h-[38%]"
           style={{
-            background: 'radial-gradient(ellipse at 35% 75%, rgba(58, 213, 228, 0.14), transparent 65%)',
+            background: 'radial-gradient(ellipse at 45% 75%, rgba(58, 213, 228, 0.18), transparent 65%)',
           }}
         />
         <img
           src="/landing-pages/aura-2026-11-24/2528765bbcadd305d0cd25be.webp"
           alt=""
-          className="tv-shuttle-float hidden lg:block absolute left-[10%] bottom-[8%] w-[38%] max-w-[520px] object-contain opacity-65"
+          className="tv-shuttle-float hidden lg:block absolute left-[12%] bottom-[6%] w-[42%] max-w-[620px] object-contain opacity-85"
           style={{ filter: 'drop-shadow(0 18px 28px rgba(1,9,13,0.75))' }}
+        />
+        <div
+          className="tv-scan-sweep absolute left-[4%] right-[4%] h-px pointer-events-none"
+          style={{
+            background: 'rgba(155, 206, 212, 0.28)',
+            boxShadow: '0 0 16px rgba(147, 228, 228, 0.55)',
+          }}
         />
         <div
           className="absolute inset-0"
           style={{
             background:
-              'linear-gradient(90deg, rgba(2,8,11,0.78) 0%, rgba(3,8,11,0.45) 50%, rgba(2,8,11,0.82) 100%)',
+              'linear-gradient(90deg, rgba(2,8,11,0.68) 0%, rgba(3,8,11,0.32) 50%, rgba(2,8,11,0.72) 100%)',
           }}
         />
-        <canvas ref={canvasRef} className="absolute inset-0 w-full h-full opacity-70" />
+        <canvas ref={canvasRef} className="absolute inset-0 w-full h-full opacity-75" />
       </div>
 
       {/* Top Header */}
@@ -163,8 +178,8 @@ export const AuthShell: React.FC<AuthShellProps> = ({
         </div>
       </header>
 
-      {/* Main Full-Space 2-Column Content */}
-      <main className="relative z-10 flex-1 max-w-6xl w-full mx-auto px-6 sm:px-10 py-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      {/* Main Full-Screen Edge-to-Edge 2-Column Content */}
+      <main className="relative z-10 flex-1 w-full px-6 sm:px-12 lg:px-16 py-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
         {/* Left: Orbital Relic + Editorial Security Copy */}
         <div className="lg:col-span-6 space-y-6 relative">
           <div className="tv-signal-1 flex items-center gap-3 tv-mono text-[10px] uppercase tracking-[0.26em] text-[#9cd9dc]">

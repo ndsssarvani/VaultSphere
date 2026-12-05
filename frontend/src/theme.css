@@ -170,6 +170,57 @@ select:focus {
   animation: tv-orbit-spin-rev 44s linear infinite;
 }
 
+@keyframes tv-nebula-drift {
+  0% {
+    transform: scale(1.06) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.11) translate3d(-1.5%, -1%, 0);
+  }
+  100% {
+    transform: scale(1.06) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes tv-planet-drift {
+  0% {
+    transform: scale(1.04) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.09) translate3d(1%, -0.8%, 0);
+  }
+  100% {
+    transform: scale(1.04) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes tv-scan-sweep {
+  0%,
+  100% {
+    top: 12%;
+    opacity: 0;
+  }
+  15%,
+  85% {
+    opacity: 0.45;
+  }
+  50% {
+    top: 86%;
+  }
+}
+
+.tv-nebula-drift {
+  animation: tv-nebula-drift 28s ease-in-out infinite;
+}
+
+.tv-planet-drift {
+  animation: tv-planet-drift 22s ease-in-out infinite;
+}
+
+.tv-scan-sweep {
+  animation: tv-scan-sweep 8s linear infinite;
+}
+
 .tv-scan-panel {
   background: linear-gradient(145deg, rgba(6, 21, 28, 0.92), rgba(5, 18, 26, 0.96));
   border: 1px solid rgba(154, 193, 192, 0.45);

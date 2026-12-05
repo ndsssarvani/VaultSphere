@@ -31,28 +31,30 @@ export const DashboardLayout: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
-      <header className="bg-slate-900 border-b border-slate-800 px-6 py-3 flex flex-wrap items-center justify-between gap-4">
-        <NavLink to="/dashboard" className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-600 to-cyan-500 flex items-center justify-center text-white">
-            <ShieldCheck className="w-5 h-5" />
-          </div>
-          <span className="font-bold text-white tracking-tight">TrustVault</span>
+      <header className="bg-slate-900 border-b border-slate-800 px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+        <NavLink to="/dashboard" className="flex items-center gap-3 tv-mono text-sm tracking-[0.35em] text-white">
+          <svg viewBox="0 0 40 60" className="w-6 h-9 fill-none stroke-current" strokeWidth="1" aria-hidden="true">
+            <ellipse cx="20" cy="29" rx="15" ry="18" />
+            <ellipse cx="20" cy="29" rx="11" ry="18" />
+            <path d="M20 2v56M24 9v40M16 12v35" />
+          </svg>
+          <span>TRUSTVΛULT</span>
         </NavLink>
 
-        <nav className="flex flex-wrap items-center gap-1" aria-label="Primary">
+        <nav className="flex flex-wrap items-center gap-2" aria-label="Primary">
           {navItems.map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}
               to={to}
               className={({ isActive }) =>
-                `inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold transition ${
+                `tv-mono uppercase inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] transition border-b ${
                   isActive
-                    ? 'bg-slate-800 text-white'
-                    : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'
+                    ? 'border-[#9cd9dc] text-white'
+                    : 'border-transparent text-slate-400 hover:text-white'
                 }`
               }
             >
-              <Icon className="w-4 h-4" />
+              <Icon className="w-3.5 h-3.5" />
               {label}
             </NavLink>
           ))}
@@ -61,12 +63,12 @@ export const DashboardLayout: React.FC = () => {
         <div className="flex items-center gap-3">
           <div className="text-right text-xs hidden sm:block">
             <div className="font-semibold text-white">{user?.name}</div>
-            <div className="text-slate-400">{user?.email}</div>
+            <div className="text-slate-400 tv-mono text-[10px]">{user?.email}</div>
           </div>
           <button
             type="button"
             onClick={handleLogout}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg cursor-pointer"
+            className="tv-mono uppercase inline-flex items-center gap-1.5 text-[11px] text-white border border-[#c9ccc8]/60 hover:bg-[#e8dfd4] hover:text-[#050c11] px-4 py-1.5 rounded-full transition cursor-pointer"
           >
             <LogOut className="w-3.5 h-3.5" />
             Log Out

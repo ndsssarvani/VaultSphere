@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ShieldCheck, Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
 import { api, User } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 
@@ -47,14 +47,18 @@ export const RegisterPage: React.FC = () => {
 
   return (
     <div className="min-h-screen flex items-center justify-center p-6 bg-slate-950">
-      <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-8 shadow-2xl space-y-6">
+      <div className="w-full max-w-md bg-slate-900 border border-slate-800 p-8 shadow-2xl space-y-6">
         <Link to="/" className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-cyan-500 flex items-center justify-center text-white">
-            <ShieldCheck className="w-6 h-6" />
-          </div>
+          <svg viewBox="0 0 40 60" className="w-7 h-10 fill-none stroke-current text-white" strokeWidth="1" aria-hidden="true">
+            <ellipse cx="20" cy="29" rx="15" ry="18" />
+            <ellipse cx="20" cy="29" rx="11" ry="18" />
+            <path d="M20 2v56M24 9v40M16 12v35" />
+          </svg>
           <div>
-            <h1 className="text-xl font-bold text-white">Create your TrustVault</h1>
-            <p className="text-xs text-slate-400">Private-by-default confidential sharing</p>
+            <p className="tv-mono text-[10px] uppercase text-cyan-400">New Identity</p>
+            <h1 className="text-2xl font-light text-white tracking-tight">
+              Create your <em className="font-serif text-[#a6b4b5]">Vault.</em>
+            </h1>
           </div>
         </Link>
 

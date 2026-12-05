@@ -1,0 +1,95 @@
+:root {
+  --tv-ink: #050c11;
+  --tv-surface: #091218;
+  --tv-surface-2: #0a171e;
+  --tv-paper: #e8dfd4;
+  --tv-muted: #819096;
+  --tv-line: rgba(216, 220, 213, 0.22);
+  --tv-accent: #9cd9dc;
+}
+
+html,
+body {
+  background-color: var(--tv-ink) !important;
+  color: var(--tv-paper) !important;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+::selection {
+  background: #a4ced1;
+  color: #071217;
+}
+
+/* Map app surfaces & borders to the TrustVault Obsidian-Teal + Bone-Paper palette */
+.bg-slate-950 {
+  background-color: var(--tv-ink) !important;
+  background-image: radial-gradient(ellipse at 50% 0%, rgba(25, 50, 60, 0.28), transparent 65%);
+}
+
+.bg-slate-900 {
+  background-color: var(--tv-surface) !important;
+}
+
+.bg-slate-800 {
+  background-color: #0f2029 !important;
+}
+
+.border-slate-800,
+.border-slate-800\/70,
+.border-slate-800\/80,
+.divide-slate-800 > :not(:last-child),
+.divide-slate-800\/70 > :not(:last-child) {
+  border-color: var(--tv-line) !important;
+}
+
+.text-white {
+  color: var(--tv-paper) !important;
+}
+
+.text-slate-400,
+.text-slate-500 {
+  color: var(--tv-muted) !important;
+}
+
+.text-cyan-400,
+.text-cyan-300,
+.text-blue-400 {
+  color: var(--tv-accent) !important;
+}
+
+/* Primary action buttons: sharp architectural outline/fill matching landing page */
+.bg-blue-600 {
+  background-color: transparent !important;
+  border: 1px solid #a7aaa2 !important;
+  color: var(--tv-paper) !important;
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  border-radius: 2px !important;
+  transition: background-color 0.25s, color 0.25s, box-shadow 0.25s;
+}
+
+.bg-blue-600:hover:not(:disabled) {
+  background-color: var(--tv-paper) !important;
+  color: var(--tv-ink) !important;
+  box-shadow: 0 0 28px rgba(164, 217, 223, 0.18);
+}
+
+/* Monospace uppercase eyebrows, table headers, and nav links */
+table thead th,
+.tv-mono {
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  letter-spacing: 0.14em;
+}
+
+input,
+select {
+  border-color: rgba(156, 193, 192, 0.32) !important;
+  border-radius: 2px !important;
+}
+
+input:focus,
+select:focus {
+  outline: 1px solid var(--tv-accent) !important;
+  border-color: var(--tv-accent) !important;
+}

@@ -16,6 +16,7 @@ const navItems = [
   { to: '/documents', label: 'My Documents', icon: FolderLock },
   { to: '/shared', label: 'Shared With Me', icon: Share2 },
   { to: '/audit', label: 'Audit Logs', icon: FileClock },
+  { to: '/security', label: 'Security', icon: ShieldCheck },
   { to: '/profile', label: 'Profile & Security', icon: UserCog },
 ];
 

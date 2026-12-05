@@ -10,6 +10,7 @@ import { MyDocumentsPage } from './pages/MyDocumentsPage';
 import { SharedWithMePage } from './pages/SharedWithMePage';
 import { AuditLogsPage } from './pages/AuditLogsPage';
 import { ProfilePage } from './pages/ProfilePage';
+import { SecurityPage } from './pages/SecurityPage';
 
 export function App() {
   return (
@@ -17,6 +18,7 @@ export function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<LandingPage />} />
+          <Route path="/security" element={<SecurityPage />} />
           <Route
             path="/login"
             element={

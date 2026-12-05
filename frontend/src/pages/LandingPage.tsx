@@ -41,6 +41,12 @@ export const LandingPage: React.FC = () => {
           </Link>
 
           <div className="flex items-center gap-3">
+            <Link
+              to="/security"
+              className="text-sm font-semibold text-slate-300 hover:text-white px-3 py-2"
+            >
+              Security
+            </Link>
             {user ? (
               <Link
                 to="/dashboard"

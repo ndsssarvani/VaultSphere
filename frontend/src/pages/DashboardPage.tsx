@@ -11,10 +11,17 @@ export const DashboardPage: React.FC = () => {
   const [recentAudit, setRecentAudit] = useState<AuditLogEntry[]>([]);
   const [loading, setLoading] = useState(true);
 
+  const [recentSearch, setRecentSearch] = useState('');
+  const [recentCategory, setRecentCategory] = useState('all');
+
   useEffect(() => {
     Promise.all([
       api<{ owned: OwnedDocument[]; shared: SharedDocument[] }>('/api/documents'),
-      api<{ logs: AuditLogEntry[] }>('/api/audit?limit=8'),
+      api<{ logs: AuditLogEntry[] }>(
+        `/api/audit?limit=10&category=${recentCategory}${
+          recentSearch.trim() ? `&search=${encodeURIComponent(recentSearch.trim())}` : ''
+        }`
+      ),
     ])
       .then(([docs, audit]) => {
         setOwned(docs.owned);
@@ -23,7 +30,7 @@ export const DashboardPage: React.FC = () => {
       })
       .catch(() => {})
       .finally(() => setLoading(false));
-  }, []);
+  }, [recentCategory, recentSearch]);
 
   const sharedByMeCount = owned.filter((d) => d.share_count > 0).length;
   const activeGrantsCount = owned.reduce((acc, d) => acc + d.share_count, 0);
@@ -71,15 +78,38 @@ export const DashboardPage: React.FC = () => {
         ))}
       </div>
 
-      <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-base font-semibold text-white">Recent Audit Activity</h2>
-          <Link
-            to="/audit"
-            className="inline-flex items-center gap-1 text-xs font-semibold text-blue-400 hover:underline"
-          >
-            View Full Audit Trail <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
+      <div className="bg-slate-900 border border-slate-800 p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-base font-semibold text-white">Recent Activity</h2>
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              type="search"
+              value={recentSearch}
+              onChange={(e) => setRecentSearch(e.target.value)}
+              placeholder="Search activity..."
+              className="bg-slate-950 border border-slate-800 px-2.5 py-1 text-xs text-white w-44"
+            />
+            <select
+              value={recentCategory}
+              onChange={(e) => setRecentCategory(e.target.value)}
+              className="bg-slate-950 border border-slate-800 px-2.5 py-1 text-xs text-white"
+            >
+              <option value="all">All Events</option>
+              <option value="uploads">Uploads</option>
+              <option value="shares">Shares</option>
+              <option value="views">Views</option>
+              <option value="downloads">Downloads</option>
+              <option value="revocations">Revocations</option>
+              <option value="expiry">Expiry</option>
+              <option value="denied">Denied</option>
+            </select>
+            <Link
+              to="/audit"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-blue-400 hover:underline ml-2"
+            >
+              Full Audit Trail <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
         </div>
 
         {recentAudit.length === 0 ? (
@@ -91,12 +121,25 @@ export const DashboardPage: React.FC = () => {
             {recentAudit.map((entry) => (
               <div key={entry.id} className="py-2.5 flex items-center justify-between gap-4 text-xs">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <span className="px-2 py-0.5 rounded-full font-semibold bg-slate-800 text-slate-200 uppercase">
+                  <span
+                    className={`px-2 py-0.5 font-semibold uppercase ${
+                      entry.result === 'DENIED'
+                        ? 'bg-red-500/15 text-red-300'
+                        : 'bg-slate-800 text-slate-200'
+                    }`}
+                  >
                     {entry.action}
                   </span>
-                  <span className="text-slate-200 truncate">
-                    {entry.document_title || 'Account event'}
-                  </span>
+                  {entry.document_id ? (
+                    <Link
+                      to={`/documents/${entry.document_id}/history`}
+                      className="text-cyan-300 hover:underline truncate"
+                    >
+                      {entry.document_title || entry.document_id}
+                    </Link>
+                  ) : (
+                    <span className="text-slate-200 truncate">Account event</span>
+                  )}
                   <span className="text-slate-400 truncate">by {entry.actor_email || 'system'}</span>
                 </div>
                 <span className="text-slate-500 whitespace-nowrap">

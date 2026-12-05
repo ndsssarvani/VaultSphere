@@ -50,6 +50,8 @@ export interface AuditLogEntry {
   actor_id: string | null;
   actor_email: string | null;
   action: string;
+  result?: 'SUCCESS' | 'DENIED';
+  correlation_id?: string | null;
   document_id: string | null;
   document_title: string | null;
   target_user_id: string | null;
@@ -58,6 +60,12 @@ export interface AuditLogEntry {
   timestamp: string;
   previous_hash: string;
   entry_hash: string;
+}
+
+export interface AuditIntegrity {
+  valid: boolean;
+  totalEntries: number;
+  brokenAtSeq: number | null;
 }
 
 export async function api<T>(url: string, options: RequestInit = {}): Promise<T> {

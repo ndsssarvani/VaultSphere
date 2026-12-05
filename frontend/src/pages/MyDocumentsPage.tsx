@@ -347,10 +347,10 @@ export const MyDocumentsPage: React.FC = () => {
                           )}
                           <button
                             type="button"
-                            onClick={() => navigate(`/audit?documentId=${doc.id}`)}
+                            onClick={() => navigate(`/documents/${doc.id}/history`)}
                             className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer"
                           >
-                            <FileClock className="w-3.5 h-3.5" /> Audit
+                            <FileClock className="w-3.5 h-3.5" /> History
                           </button>
                           <button
                             type="button"

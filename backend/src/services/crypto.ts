@@ -22,6 +22,7 @@ export interface AuditHashPayload {
   actorId: string | null;
   actorEmail: string | null;
   action: string;
+  result: string;
   documentId: string | null;
   documentTitle: string | null;
   targetUserId: string | null;
@@ -36,6 +37,7 @@ export function computeAuditHash(previousHash: string, payload: AuditHashPayload
     actorId: payload.actorId ?? null,
     actorEmail: payload.actorEmail ?? null,
     action: payload.action,
+    result: payload.result ?? 'SUCCESS',
     documentId: payload.documentId ?? null,
     documentTitle: payload.documentTitle ?? null,
     targetUserId: payload.targetUserId ?? null,

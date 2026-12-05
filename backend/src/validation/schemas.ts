@@ -27,17 +27,40 @@ export const auditQuerySchema = z.object({
       'logout',
       'upload',
       'share',
+      'PERMISSION_UPDATED',
       'revoke',
       'view',
       'download',
+      'ACCESS_DENIED',
       'delete',
       'DOCUMENT_EXPIRY_SET',
       'DOCUMENT_EXPIRY_UPDATED',
       'DOCUMENT_EXPIRED',
       'DOCUMENT_EXPIRY_EXTENSION',
+      'HISTORY_EXPORTED',
     ])
     .optional(),
-  limit: z.coerce.number().int().min(1).max(500).default(100),
+  category: z
+    .enum([
+      'all',
+      'uploads',
+      'views',
+      'downloads',
+      'shares',
+      'revocations',
+      'expiry',
+      'permissions',
+      'deletions',
+      'success',
+      'denied',
+    ])
+    .optional(),
+  search: z.string().trim().max(120).optional(),
+  datePreset: z.enum(['all', 'today', '7d', '30d', 'custom']).optional(),
+  from: z.string().trim().optional(),
+  to: z.string().trim().optional(),
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(100).default(25),
 });
 
 export const EXPIRY_PRESET_MS: Record<string, number> = {

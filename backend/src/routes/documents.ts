@@ -289,7 +289,7 @@ export function createDocumentsRouter(config: AppConfig, storage: StorageAdapter
         action: 'upload',
         documentId: String(doc._id),
         documentTitle: doc.title,
-        details: JSON.stringify({ filename, sizeBytes, mimeType }),
+        details: JSON.stringify({ filename, sizeBytes, mimeType, checksum }),
       });
 
       if (expiresAt) {
@@ -401,6 +401,20 @@ export function createDocumentsRouter(config: AppConfig, storage: StorageAdapter
         config.nowProvider()
       );
       if (!access.allowed) {
+        if (access.status === 403 || access.status === 410) {
+          await recordAudit({
+            actorId: req.user!.id,
+            actorEmail: req.user!.email,
+            action: 'ACCESS_DENIED',
+            result: 'DENIED',
+            documentId: String(req.params.id),
+            documentTitle: access.title ?? null,
+            details: JSON.stringify({
+              requestedOperation: 'view',
+              reason: access.expired ? 'DOCUMENT_EXPIRED' : 'UNAUTHORIZED',
+            }),
+          });
+        }
         if (access.expired) {
           res.status(410).json({
             error: 'Document Expired',
@@ -452,6 +466,20 @@ export function createDocumentsRouter(config: AppConfig, storage: StorageAdapter
         config.nowProvider()
       );
       if (!access.allowed) {
+        if (access.status === 403 || access.status === 410) {
+          await recordAudit({
+            actorId: req.user!.id,
+            actorEmail: req.user!.email,
+            action: 'ACCESS_DENIED',
+            result: 'DENIED',
+            documentId: String(req.params.id),
+            documentTitle: access.title ?? null,
+            details: JSON.stringify({
+              requestedOperation: 'download',
+              reason: access.expired ? 'DOCUMENT_EXPIRED' : 'UNAUTHORIZED',
+            }),
+          });
+        }
         if (access.expired) {
           res.status(410).json({
             error: 'Document Expired',
@@ -467,6 +495,18 @@ export function createDocumentsRouter(config: AppConfig, storage: StorageAdapter
       }
 
       if (access.permission !== 'download') {
+        await recordAudit({
+          actorId: req.user!.id,
+          actorEmail: req.user!.email,
+          action: 'ACCESS_DENIED',
+          result: 'DENIED',
+          documentId: access.doc.id,
+          documentTitle: access.doc.title,
+          details: JSON.stringify({
+            requestedOperation: 'download',
+            reason: 'VIEW_ONLY_PERMISSION',
+          }),
+        });
         res.status(403).json({ error: 'Download permission required. You only have view access.' });
         return;
       }
@@ -685,6 +725,12 @@ export function createDocumentsRouter(config: AppConfig, storage: StorageAdapter
         return;
       }
 
+      const existingActive = await PermissionModel.findOne({
+        document_id: doc._id,
+        user_id: targetUser._id,
+        revoked_at: null,
+      }).lean();
+
       const saved = await PermissionModel.findOneAndUpdate(
         { document_id: doc._id, user_id: targetUser._id },
         {
@@ -697,16 +743,32 @@ export function createDocumentsRouter(config: AppConfig, storage: StorageAdapter
         { upsert: true, new: true }
       );
 
-      await recordAudit({
-        actorId: req.user!.id,
-        actorEmail: req.user!.email,
-        action: 'share',
-        documentId: String(doc._id),
-        documentTitle: doc.title,
-        targetUserId: String(targetUser._id),
-        targetUserEmail: targetUser.email,
-        details: JSON.stringify({ permission }),
-      });
+      if (existingActive && existingActive.permission !== permission) {
+        await recordAudit({
+          actorId: req.user!.id,
+          actorEmail: req.user!.email,
+          action: 'PERMISSION_UPDATED',
+          documentId: String(doc._id),
+          documentTitle: doc.title,
+          targetUserId: String(targetUser._id),
+          targetUserEmail: targetUser.email,
+          details: JSON.stringify({
+            previousPermission: existingActive.permission,
+            newPermission: permission,
+          }),
+        });
+      } else {
+        await recordAudit({
+          actorId: req.user!.id,
+          actorEmail: req.user!.email,
+          action: 'share',
+          documentId: String(doc._id),
+          documentTitle: doc.title,
+          targetUserId: String(targetUser._id),
+          targetUserEmail: targetUser.email,
+          details: JSON.stringify({ permission }),
+        });
+      }
 
       res.status(201).json({
         share: {

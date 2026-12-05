@@ -1,12 +1,15 @@
-import { AuditLogModel, IAuditLog } from '../models/AuditLog';
+import crypto from 'node:crypto';
+import { AuditActionType, AuditLogModel, IAuditLog } from '../models/AuditLog';
 import { computeAuditHash } from './crypto';
 
-export type AuditAction = IAuditLog['action'];
+export type AuditAction = AuditActionType;
 
 export interface AuditEntryInput {
   actorId?: string | null;
   actorEmail?: string | null;
   action: AuditAction;
+  result?: 'SUCCESS' | 'DENIED';
+  correlationId?: string | null;
   documentId?: string | null;
   documentTitle?: string | null;
   targetUserId?: string | null;
@@ -17,6 +20,8 @@ export interface AuditEntryInput {
 export async function recordAudit(input: AuditEntryInput): Promise<IAuditLog> {
   const timestamp = new Date();
   const timestampIso = timestamp.toISOString();
+  const result = input.result ?? 'SUCCESS';
+  const correlationId = input.correlationId ?? crypto.randomUUID();
 
   const last = await AuditLogModel.findOne().sort({ seq: -1 }).lean();
   const seq = last ? last.seq + 1 : 1;
@@ -26,6 +31,7 @@ export async function recordAudit(input: AuditEntryInput): Promise<IAuditLog> {
     actorId: input.actorId ?? null,
     actorEmail: input.actorEmail ?? null,
     action: input.action,
+    result,
     documentId: input.documentId ?? null,
     documentTitle: input.documentTitle ?? null,
     targetUserId: input.targetUserId ?? null,
@@ -39,6 +45,8 @@ export async function recordAudit(input: AuditEntryInput): Promise<IAuditLog> {
     actor_id: input.actorId ?? null,
     actor_email: input.actorEmail ?? null,
     action: input.action,
+    result,
+    correlation_id: correlationId,
     document_id: input.documentId ?? null,
     document_title: input.documentTitle ?? null,
     target_user_id: input.targetUserId ?? null,
@@ -69,6 +77,7 @@ export async function verifyAuditChain(): Promise<AuditVerifyResult> {
       actorId: row.actor_id,
       actorEmail: row.actor_email,
       action: row.action,
+      result: row.result ?? 'SUCCESS',
       documentId: row.document_id,
       documentTitle: row.document_title,
       targetUserId: row.target_user_id,

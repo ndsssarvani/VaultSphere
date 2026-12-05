@@ -68,7 +68,7 @@ export const SharedWithMePage: React.FC = () => {
           </p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
+            <table className="w-full min-w-[600px] text-left text-sm">
               <thead>
                 <tr className="border-b border-slate-800 text-xs uppercase text-slate-400">
                   <th className="py-2.5 px-2">Document</th>

@@ -197,14 +197,14 @@ export const DashboardPage: React.FC = () => {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2 w-full lg:w-auto">
             <select
               value={datePreset}
               onChange={(e) =>
                 setDatePreset(e.target.value as 'today' | 'yesterday' | '7d' | '30d' | 'all')
               }
               aria-label="Activity date range"
-              className="bg-slate-950 border border-slate-800 px-2.5 py-1 text-xs text-white"
+              className="bg-slate-950 border border-slate-800 px-2.5 py-1.5 text-xs text-white w-full sm:w-auto"
             >
               <option value="today">Today</option>
               <option value="yesterday">Yesterday</option>
@@ -217,7 +217,7 @@ export const DashboardPage: React.FC = () => {
               value={timeZone}
               onChange={(e) => handleTimezoneChange(e.target.value)}
               aria-label="Timezone"
-              className="bg-slate-950 border border-slate-800 px-2.5 py-1 text-xs text-white"
+              className="bg-slate-950 border border-slate-800 px-2.5 py-1.5 text-xs text-white w-full sm:w-auto"
             >
               <option value="Asia/Kolkata">Asia/Kolkata (IST)</option>
               <option value="UTC">UTC</option>
@@ -229,7 +229,7 @@ export const DashboardPage: React.FC = () => {
             <select
               value={recentCategory}
               onChange={(e) => setRecentCategory(e.target.value)}
-              className="bg-slate-950 border border-slate-800 px-2.5 py-1 text-xs text-white"
+              className="bg-slate-950 border border-slate-800 px-2.5 py-1.5 text-xs text-white w-full sm:w-auto"
             >
               <option value="all">All Events</option>
               <option value="uploads">Uploads</option>
@@ -241,26 +241,28 @@ export const DashboardPage: React.FC = () => {
               <option value="denied">Denied</option>
             </select>
 
-            <input
-              type="search"
-              value={recentSearch}
-              onChange={(e) => setRecentSearch(e.target.value)}
-              placeholder="Search activity..."
-              className="bg-slate-950 border border-slate-800 px-2.5 py-1 text-xs text-white w-40"
-            />
+            <div className="flex items-center gap-2 w-full sm:w-auto">
+              <input
+                type="search"
+                value={recentSearch}
+                onChange={(e) => setRecentSearch(e.target.value)}
+                placeholder="Search activity..."
+                className="bg-slate-950 border border-slate-800 px-2.5 py-1.5 text-xs text-white flex-1 sm:w-40"
+              />
 
-            <button
-              type="button"
-              onClick={() => loadDashboard()}
-              title="Refresh activity"
-              className="p-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer"
-            >
-              <RefreshCw className="w-3.5 h-3.5" />
-            </button>
+              <button
+                type="button"
+                onClick={() => loadDashboard()}
+                title="Refresh activity"
+                className="p-2 bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer shrink-0"
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+              </button>
+            </div>
 
             <Link
               to="/audit"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-blue-400 hover:underline ml-1"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-blue-400 hover:underline sm:ml-1"
             >
               Full Audit Trail <ArrowRight className="w-3.5 h-3.5" />
             </Link>
@@ -275,8 +277,11 @@ export const DashboardPage: React.FC = () => {
         ) : (
           <div className="divide-y divide-slate-800/70">
             {recentAudit.map((entry) => (
-              <div key={entry.id} className="py-2.5 flex items-center justify-between gap-4 text-xs">
-                <div className="flex items-center gap-2.5 min-w-0">
+              <div
+                key={entry.id}
+                className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-4 text-xs"
+              >
+                <div className="flex flex-wrap items-center gap-2 min-w-0">
                   <span
                     className={`px-2 py-0.5 font-semibold uppercase ${
                       entry.result === 'DENIED'

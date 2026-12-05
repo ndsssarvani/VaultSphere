@@ -282,7 +282,7 @@ export const MyDocumentsPage: React.FC = () => {
           <p className="text-sm text-slate-500 text-center py-8">No matching documents found.</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
+            <table className="w-full min-w-[640px] text-left text-sm">
               <thead>
                 <tr className="border-b border-slate-800 text-xs uppercase text-slate-400">
                   <th className="py-2.5 px-2">Document</th>

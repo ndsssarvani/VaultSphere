@@ -164,7 +164,7 @@ export const AuditPanel: React.FC<AuditPanelProps> = ({ ownedDocs, initialDocId 
         {logs.length === 0 ? (
           <p className="text-sm text-slate-500 text-center py-8">No audit events recorded yet.</p>
         ) : (
-          <table className="w-full text-left text-sm">
+          <table className="w-full min-w-[680px] text-left text-sm">
             <thead>
               <tr className="border-b border-slate-800 text-xs uppercase text-slate-400">
                 <th className="py-2.5 px-2">Event ID</th>

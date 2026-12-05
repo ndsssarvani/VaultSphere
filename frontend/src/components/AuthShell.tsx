@@ -147,8 +147,8 @@ export const AuthShell: React.FC<AuthShellProps> = ({
       </div>
 
       {/* Top Header */}
-      <header className="relative z-10 px-6 sm:px-10 py-5 flex items-center justify-between border-b border-[rgba(216,220,213,0.14)]">
-        <Link to="/" className="flex items-center gap-3 tv-mono text-sm tracking-[0.35em] text-[#e8dfd4]">
+      <header className="relative z-10 px-4 sm:px-10 py-4 sm:py-5 flex items-center justify-between border-b border-[rgba(216,220,213,0.14)]">
+        <Link to="/" className="flex items-center gap-2.5 tv-mono text-xs sm:text-sm tracking-[0.25em] sm:tracking-[0.35em] text-[#e8dfd4]">
           <svg
             viewBox="0 0 40 60"
             className="w-6 h-9 fill-none stroke-current"
@@ -179,15 +179,15 @@ export const AuthShell: React.FC<AuthShellProps> = ({
       </header>
 
       {/* Main Full-Screen Edge-to-Edge 2-Column Content */}
-      <main className="relative z-10 flex-1 w-full px-6 sm:px-12 lg:px-16 py-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      <main className="relative z-10 flex-1 w-full px-4 sm:px-12 lg:px-16 py-6 sm:py-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
         {/* Left: Orbital Relic + Editorial Security Copy */}
-        <div className="lg:col-span-6 space-y-7 relative">
-          <div className="tv-signal-1 flex items-center gap-3 tv-mono text-xs uppercase tracking-[0.26em] text-[#9cd9dc]">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#9cd9dc] shadow-[0_0_10px_#9cd9dc]" />
+        <div className="lg:col-span-6 space-y-5 sm:space-y-7 relative">
+          <div className="tv-signal-1 flex items-center gap-3 tv-mono text-[10px] sm:text-xs uppercase tracking-[0.24em] text-[#9cd9dc]">
+            <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-[#9cd9dc] shadow-[0_0_10px_#9cd9dc]" />
             <span>{eyebrow}</span>
           </div>
 
-          <h1 className="tv-signal-2 text-5xl sm:text-6xl xl:text-7xl font-light tracking-[-0.03em] leading-[1.03] text-[#e8dfd4]">
+          <h1 className="tv-signal-2 text-4xl sm:text-6xl xl:text-7xl font-light tracking-[-0.03em] leading-[1.03] text-[#e8dfd4]">
             {titleTop}
             <br />
             <em className="font-serif italic text-[#a6b4b5] font-normal">{titleAccent}</em>
@@ -234,7 +234,7 @@ export const AuthShell: React.FC<AuthShellProps> = ({
 
         {/* Right: Bigger Sharp Architectural Scan-Panel Form */}
         <div className="lg:col-span-6 flex justify-center lg:justify-end">
-          <div className="tv-scan-panel tv-signal-2 w-full max-w-xl p-9 sm:p-12">{children}</div>
+          <div className="tv-scan-panel tv-signal-2 w-full max-w-xl p-6 sm:p-12">{children}</div>
         </div>
       </main>
 

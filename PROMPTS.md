@@ -55,6 +55,13 @@ An honest, dated log of how AI was used during the development of TrustVault, wh
 - **What was checked & verified**: All `17/17` tests across 5 backend test suites pass, TypeScript builds succeed with zero errors, and both local and live (Vercel + Render) deployments respond cleanly.
 
 ## 8. 2026-12-06 — Deployment Health Check, Frontend SPA Serving & End-to-End Verification
+- **Commit**: [`51de8de`](https://github.com/ndsssarvani/TrustVault/commit/51de8de)
 - **What was asked**: Strengthen Testing & Verification and Documentation & Deployment.
 - **What was improved**: Added `GET /api/health` in `backend/src/app.ts` and `healthCheckPath: /api/health` in `render.yaml`, documented health checks in `README.md`, and added `backend/tests/deployment-and-spa.test.ts` covering `/api/health`, frontend SPA route/bundle serving, and a full end-to-end user journey (`register -> upload -> view -> share -> upgrade -> download -> revoke -> verify -> logout`).
 - **What was checked & verified**: All `20/20` tests across `6` test suites pass cleanly.
+
+## 9. 2026-12-06 — Modal Portal Layering, Blob Preview & Persistent GridFS Storage
+- **Commits**: [`65075d8`](https://github.com/ndsssarvani/TrustVault/commit/65075d8), [`d3431dd`](https://github.com/ndsssarvani/TrustVault/commit/d3431dd), [`ac15478`](https://github.com/ndsssarvani/TrustVault/commit/ac15478)
+- **What was asked**: Ensure the document viewer's title and close button remain visible above the sticky navigation header, fix blank PDF/image iframe previews, and ensure uploaded documents persist across server restarts without requiring S3.
+- **What was wrong**: `<main>` had `z-10`, trapping `z-50` modals behind the `z-30` sticky header; raw `<iframe src="/api/documents/:id/view">` rendered JSON `404` errors as `Pretty-print` when local files were missing; and `LocalPrivateStorage` lost files across ephemeral cloud restarts.
+- **What was done instead**: Portaled `ViewerModal`, `ShareModal`, and `ExtendExpiryModal` to `document.body` at `z-[100]`, added `frame-src 'self' blob:` to CSP and `blob:` fetch previews with clear error banners in `ViewerModal.tsx`, and implemented `HybridGridFsStorage` (MongoDB GridFS + local fallback) in `backend/src/storage/storage.ts`. All `20/20` tests pass across `6` suites.

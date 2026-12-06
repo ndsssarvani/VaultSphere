@@ -11,7 +11,7 @@ Secure document-sharing system with **server-enforced authorization (G1)**, **im
 | Backend | Node.js + Express.js + TypeScript |
 | Database | MongoDB Atlas (Mongoose ODM) |
 | Authentication | Argon2id + Express Sessions (`connect-mongo`) |
-| File Storage | Private S3-compatible storage (`@aws-sdk/client-s3`) |
+| File Storage | Private S3-compatible storage (`@aws-sdk/client-s3`) or persistent MongoDB GridFS (`HybridGridFsStorage`) |
 | Validation | Zod |
 | Testing | `tsx --test` (`node:test`) + Supertest + `mongodb-memory-server` |
 | Deployment | Vercel (Frontend) + Render (Backend) |
@@ -38,7 +38,8 @@ Secure document-sharing system with **server-enforced authorization (G1)**, **im
 ## Deployment (Vercel + Render + MongoDB Atlas + Private S3)
 
 - **Backend (Render)**: Configured via `render.yaml` (`rootDir: backend`, `npm install && npm run build`, `npm start`, `healthCheckPath: /api/health`). Set `MONGODB_URI`, `SESSION_SECRET`, `FRONTEND_ORIGIN`, and `S3_*` environment variables in Render.
-- **Health Check (`GET /api/health`)**: Reports database connection state, active storage backend (`s3` or `local`), and uptime (`200 OK` when connected, `503` if degraded).
+- **Health Check (`GET /api/health`)**: Reports database connection state, active storage backend (`s3` or `local` / GridFS), and uptime (`200 OK` when connected, `503` if degraded).
+- **Persistent Storage Without S3**: When `S3_*` variables are not configured, `HybridGridFsStorage` automatically stores uploaded files in private **MongoDB GridFS** (`vault_files`) with local disk fallback, ensuring files survive cloud restarts and remain private behind G1/G2/expiry checks.
 - **Frontend (Vercel)**: Configured via `vercel.json`. Update the `/api/*` rewrite destination in `vercel.json` to your Render backend URL so `/api/*` requests stay same-origin for `HttpOnly` session cookies.
 
 ## Document Expiry & Retention Policy

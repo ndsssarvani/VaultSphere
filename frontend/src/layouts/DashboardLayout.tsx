@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   ShieldCheck,
@@ -8,6 +8,7 @@ import {
   FileClock,
   UserCog,
   LogOut,
+  ChevronDown,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { VaultBackdrop } from '../components/VaultBackdrop';
@@ -24,8 +25,28 @@ const navItems = [
 export const DashboardLayout: React.FC = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const userMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (userMenuRef.current && !userMenuRef.current.contains(e.target as Node)) {
+        setUserMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setUserMenuOpen(false);
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
 
   const handleLogout = async () => {
+    setUserMenuOpen(false);
     await logout();
     navigate('/login');
   };
@@ -34,11 +55,11 @@ export const DashboardLayout: React.FC = () => {
     <div className="relative min-h-screen w-full max-w-full overflow-x-clip bg-[#050c11] text-[#e8dfd4] flex flex-col">
       <VaultBackdrop />
 
-      {/* Top Header (Desktop: single row with nav; Mobile: clean brand + user + logout) */}
-      <header className="sticky top-0 z-30 w-full max-w-full bg-slate-900 border-b border-slate-800 px-4 sm:px-6 xl:px-8 py-4 sm:py-5 min-h-[76px] flex items-center justify-between gap-2 xl:gap-3">
+      {/* Top Header (Desktop: single row with nav; Mobile: clean brand + user menu) */}
+      <header className="sticky top-0 z-30 w-full max-w-full bg-slate-900 border-b border-slate-800 px-4 sm:px-6 xl:px-8 py-4 min-h-[76px] flex items-center justify-between gap-4 xl:gap-6">
         <NavLink
           to="/dashboard"
-          className="shrink-0 flex items-center gap-2 tv-mono text-xs xl:text-sm tracking-[0.14em] xl:tracking-[0.26em] text-white"
+          className="shrink-0 flex items-center gap-2.5 tv-mono text-xs xl:text-sm tracking-[0.2em] xl:tracking-[0.28em] text-white"
         >
           <svg
             viewBox="0 0 40 60"
@@ -54,13 +75,13 @@ export const DashboardLayout: React.FC = () => {
         </NavLink>
 
         {/* Desktop Nav */}
-        <nav className="hidden lg:flex items-center justify-center flex-nowrap gap-0.5 xl:gap-2 min-w-0" aria-label="Primary">
+        <nav className="hidden lg:flex items-center justify-center flex-nowrap gap-1.5 xl:gap-3 min-w-0" aria-label="Primary">
           {navItems.map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}
               to={to}
               className={({ isActive }) =>
-                `tv-mono uppercase whitespace-nowrap inline-flex items-center gap-1 xl:gap-1.5 px-1.5 xl:px-2.5 py-1.5 text-[9.5px] xl:text-[11px] transition border-b ${
+                `tv-mono uppercase whitespace-nowrap inline-flex items-center gap-1.5 px-2 xl:px-2.5 py-1.5 text-[10px] xl:text-[11px] transition border-b ${
                   isActive
                     ? 'border-[#9cd9dc] text-white'
                     : 'border-transparent text-slate-400 hover:text-white'
@@ -73,25 +94,62 @@ export const DashboardLayout: React.FC = () => {
           ))}
         </nav>
 
-        {/* Right User + Logout */}
-        <div className="ml-auto lg:ml-0 shrink-0 min-w-0 flex items-center gap-2 sm:gap-3">
-          <div className="text-right text-xs min-w-0">
-            <div className="font-semibold text-white truncate max-w-[110px] xl:max-w-none">
-              {user?.name}
-            </div>
-            <div className="text-slate-400 tv-mono text-[10px] hidden sm:block truncate max-w-[120px] xl:max-w-none">
-              {user?.email}
-            </div>
-          </div>
+        {/* Right User Dropdown (click name/email for Profile & Log Out) */}
+        <div ref={userMenuRef} className="relative ml-auto lg:ml-0 shrink-0 min-w-0">
           <button
             type="button"
-            onClick={handleLogout}
-            className="tv-mono uppercase whitespace-nowrap inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] text-white border border-[#c9ccc8]/60 hover:bg-[#e8dfd4] hover:text-[#050c11] px-3 sm:px-4 py-1.5 rounded-full transition cursor-pointer"
+            onClick={() => setUserMenuOpen((prev) => !prev)}
+            aria-expanded={userMenuOpen}
+            aria-haspopup="menu"
+            className="flex items-center gap-2.5 rounded-xl border border-slate-800 bg-slate-950/60 hover:bg-slate-800/70 hover:border-slate-700 px-3 py-1.5 transition cursor-pointer"
           >
-            <LogOut className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Log Out</span>
-            <span className="sm:hidden">Exit</span>
+            <div className="text-right text-xs min-w-0">
+              <div className="font-semibold text-white truncate max-w-[120px] xl:max-w-[180px]">
+                {user?.name}
+              </div>
+              <div className="text-slate-400 tv-mono text-[10px] hidden sm:block truncate max-w-[150px] xl:max-w-[210px]">
+                {user?.email}
+              </div>
+            </div>
+            <ChevronDown
+              className={`w-4 h-4 text-slate-400 transition-transform ${
+                userMenuOpen ? 'rotate-180 text-white' : ''
+              }`}
+            />
           </button>
+
+          {userMenuOpen && (
+            <div
+              role="menu"
+              className="absolute right-0 mt-2 w-60 rounded-xl bg-slate-900 border border-slate-700/80 shadow-2xl py-1.5 z-50"
+            >
+              <div className="px-3.5 py-2 border-b border-slate-800">
+                <div className="text-xs font-semibold text-white truncate">{user?.name}</div>
+                <div className="text-[11px] tv-mono text-slate-400 truncate">{user?.email}</div>
+              </div>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setUserMenuOpen(false);
+                  navigate('/profile');
+                }}
+                className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs text-slate-200 hover:bg-slate-800 hover:text-white transition cursor-pointer text-left"
+              >
+                <UserCog className="w-3.5 h-3.5 text-cyan-400" />
+                Profile &amp; Security
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={handleLogout}
+                className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs text-red-300 hover:bg-red-500/10 hover:text-red-200 transition cursor-pointer text-left"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                Log Out
+              </button>
+            </div>
+          )}
         </div>
       </header>
 

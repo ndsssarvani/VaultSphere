@@ -49,6 +49,12 @@ An honest, dated log of how AI was used during the development of TrustVault, wh
 - **What was checked & verified**: Confirmed that `datePreset=today` uses `[startOfTodayUtc, startOfTomorrowUtc)` in the configured timezone, `Yesterday` and `All History` remain intact after midnight rollover, and `GET /api/audit` never writes duplicate audit entries. All `15/15` tests across 4 test suites pass.
 
 ## 7. 2026-12-06 — CSP/HSTS Hardening & Explicit T2/T8 Threat Verification
+- **Commit**: [`a41746f`](https://github.com/ndsssarvani/TrustVault/commit/a41746f)
 - **What was asked**: Audit the complete TrustVault implementation, close any remaining security-hardening or threat-test gaps, and verify everything passes cleanly.
 - **What was improved**: Added `Content-Security-Policy` and production `Strict-Transport-Security` headers in `backend/src/app.ts`, added explicit `T2` (no `storage_key` leak in API responses and no direct `/storage/<key>` payload exposure) and `T8` (`HttpOnly` + `SameSite=Lax` cookies, forged `role: 'admin'` rejection, and security header assertions) tests in `backend/tests/security-gates.test.ts`, and mapped them in `THREATS.md`.
 - **What was checked & verified**: All `17/17` tests across 5 backend test suites pass, TypeScript builds succeed with zero errors, and both local and live (Vercel + Render) deployments respond cleanly.
+
+## 8. 2026-12-06 — Deployment Health Check, Frontend SPA Serving & End-to-End Verification
+- **What was asked**: Strengthen Testing & Verification and Documentation & Deployment.
+- **What was improved**: Added `GET /api/health` in `backend/src/app.ts` and `healthCheckPath: /api/health` in `render.yaml`, documented health checks in `README.md`, and added `backend/tests/deployment-and-spa.test.ts` covering `/api/health`, frontend SPA route/bundle serving, and a full end-to-end user journey (`register -> upload -> view -> share -> upgrade -> download -> revoke -> verify -> logout`).
+- **What was checked & verified**: All `20/20` tests across `6` test suites pass cleanly.

@@ -6,7 +6,7 @@
     "dev": "tsx watch src/server.ts",
     "build": "tsc",
     "start": "node dist/server.js",
-    "test": "tsx --test tests/security-gates.test.ts tests/expiry.test.ts tests/history.test.ts tests/daily-activity.test.ts tests/persistence.test.ts"
+    "test": "tsx --test tests/security-gates.test.ts tests/expiry.test.ts tests/history.test.ts tests/daily-activity.test.ts tests/persistence.test.ts tests/deployment-and-spa.test.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.758.0",

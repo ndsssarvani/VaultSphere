@@ -37,7 +37,8 @@ Secure document-sharing system with **server-enforced authorization (G1)**, **im
 
 ## Deployment (Vercel + Render + MongoDB Atlas + Private S3)
 
-- **Backend (Render)**: Configured via `render.yaml` (`rootDir: backend`, `npm install && npm run build`, `npm start`). Set `MONGODB_URI`, `SESSION_SECRET`, `FRONTEND_ORIGIN`, and `S3_*` environment variables in Render.
+- **Backend (Render)**: Configured via `render.yaml` (`rootDir: backend`, `npm install && npm run build`, `npm start`, `healthCheckPath: /api/health`). Set `MONGODB_URI`, `SESSION_SECRET`, `FRONTEND_ORIGIN`, and `S3_*` environment variables in Render.
+- **Health Check (`GET /api/health`)**: Reports database connection state, active storage backend (`s3` or `local`), and uptime (`200 OK` when connected, `503` if degraded).
 - **Frontend (Vercel)**: Configured via `vercel.json`. Update the `/api/*` rewrite destination in `vercel.json` to your Render backend URL so `/api/*` requests stay same-origin for `HttpOnly` session cookies.
 
 ## Document Expiry & Retention Policy

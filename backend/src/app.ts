@@ -76,9 +76,22 @@ export async function createApp(overrides: Partial<AppConfig> = {}): Promise<App
     next();
   });
 
+  app.get('/api/health', (_req, res) => {
+    const dbConnected = mongoose.connection.readyState === 1;
+    res.status(dbConnected ? 200 : 503).json({
+      status: dbConnected ? 'ok' : 'degraded',
+      database: dbConnected ? 'connected' : 'disconnected',
+      storage: config.s3?.bucket ? 's3' : 'local',
+      uptimeSeconds: Math.floor(process.uptime()),
+    });
+  });
+
   app.use('/api/auth', createAuthRouter(config));
   app.use('/api/documents', createDocumentsRouter(config, storage));
   app.use('/api/audit', createAuditRouter(config));
+  app.use('/api', (_req, res) => {
+    res.status(404).json({ error: 'API endpoint not found' });
+  });
 
   // Serve built React frontend if present (never serves private storage)
   const frontendDist = path.resolve(__dirname, '../../frontend/dist');

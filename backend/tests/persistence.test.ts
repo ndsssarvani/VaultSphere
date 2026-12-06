@@ -8,7 +8,6 @@ import os from 'node:os';
 import path from 'node:path';
 import { createApp } from '../src/app';
 import { AuditLogModel } from '../src/models/AuditLog';
-import { createTestEmailSpy, registerAndVerify } from './helpers/registerVerified';
 
 describe('Permanent MongoDB History Persistence & Server Restart Survival', () => {
   let mongod: MongoMemoryServer;
@@ -31,23 +30,16 @@ describe('Permanent MongoDB History Persistence & Server Restart Survival', () =
 
   it('persists every event across logout/login, daily refresh, revocation, deletion, and full server restart, and detects sequence gaps', async () => {
     const storageDir = path.join(tmpDir, 'storage');
-    const spy = createTestEmailSpy();
 
     // --- SERVER INSTANCE #1 ---
-    const app1 = await createApp({
-      mongoUri,
-      storageDir,
-      sessionSecret: 'persist-secret',
-      emailSender: spy.emailSender,
-    });
+    const app1 = await createApp({ mongoUri, storageDir, sessionSecret: 'persist-secret' });
     const owner1 = request.agent(app1.app);
     const rec1 = request.agent(app1.app);
 
-    await registerAndVerify(owner1, spy, {
-      name: 'Owner',
-      email: 'owner@persist.test',
-      password: 'Password123!',
-    });
+    await owner1
+      .post('/api/auth/register')
+      .send({ name: 'Owner', email: 'owner@persist.test', password: 'Password123!' })
+      .expect(201);
 
     // Failed login attempt is recorded
     await owner1
@@ -55,11 +47,10 @@ describe('Permanent MongoDB History Persistence & Server Restart Survival', () =
       .send({ email: 'owner@persist.test', password: 'WrongPassword' })
       .expect(401);
 
-    const recRes = await registerAndVerify(rec1, spy, {
-      name: 'Rec',
-      email: 'rec@persist.test',
-      password: 'Password123!',
-    });
+    const recRes = await rec1
+      .post('/api/auth/register')
+      .send({ name: 'Rec', email: 'rec@persist.test', password: 'Password123!' })
+      .expect(201);
     const recId = recRes.body.user.id;
 
     // Upload with 24h expiry, share, view, download, revoke, delete

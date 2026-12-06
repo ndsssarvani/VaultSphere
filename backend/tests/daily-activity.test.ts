@@ -8,7 +8,6 @@ import os from 'node:os';
 import path from 'node:path';
 import { createApp, AppBundle } from '../src/app';
 import { AuditLogModel } from '../src/models/AuditLog';
-import { createTestEmailSpy, registerAndVerify } from './helpers/registerVerified';
 
 describe('Automatic Daily Refresh of Recent Activity', () => {
   let mongod: MongoMemoryServer;
@@ -25,29 +24,25 @@ describe('Automatic Daily Refresh of Recent Activity', () => {
     // 2026-12-05 23:30:00 IST (18:00:00 UTC)
     currentNow = new Date('2026-12-05T18:00:00.000Z');
 
-    const spy = createTestEmailSpy();
     bundle = await createApp({
       mongoUri: mongod.getUri(),
       storageDir: path.join(tmpDir, 'storage'),
       sessionSecret: 'daily-test-secret',
       nowProvider: () => currentNow,
-      emailSender: spy.emailSender,
     });
 
     ownerAgent = request.agent(bundle.app);
     otherAgent = request.agent(bundle.app);
 
-    await registerAndVerify(ownerAgent, spy, {
-      name: 'Owner',
-      email: 'owner@daily.test',
-      password: 'Password123!',
-    });
+    await ownerAgent
+      .post('/api/auth/register')
+      .send({ name: 'Owner', email: 'owner@daily.test', password: 'Password123!' })
+      .expect(201);
 
-    await registerAndVerify(otherAgent, spy, {
-      name: 'Other',
-      email: 'other@daily.test',
-      password: 'Password123!',
-    });
+    await otherAgent
+      .post('/api/auth/register')
+      .send({ name: 'Other', email: 'other@daily.test', password: 'Password123!' })
+      .expect(201);
   });
 
   after(async () => {

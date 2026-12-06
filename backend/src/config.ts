@@ -9,26 +9,12 @@ export interface S3Config {
   forcePathStyle?: boolean;
 }
 
-export interface SmtpConfig {
-  host: string;
-  port: number;
-  user: string;
-  password: string;
-  from: string;
-}
-
-export interface EmailSenderLike {
-  sendVerificationOtp(payload: { to: string; name: string; otp: string }): Promise<void>;
-}
-
 export interface AppConfig {
   port: number;
   mongoUri: string;
   sessionSecret: string;
   storageDir: string;
   s3?: S3Config;
-  smtp?: SmtpConfig;
-  emailSender?: EmailSenderLike;
   frontendOrigin: string;
   sessionCookieName: string;
   sessionTtlMs: number;
@@ -59,18 +45,6 @@ export function createConfig(overrides: Partial<AppConfig> = {}): AppConfig {
             forcePathStyle: process.env.S3_FORCE_PATH_STYLE === 'true',
           }
         : undefined),
-    smtp:
-      overrides.smtp ??
-      (process.env.SMTP_HOST
-        ? {
-            host: process.env.SMTP_HOST,
-            port: Number(process.env.SMTP_PORT || 587),
-            user: process.env.SMTP_USER || '',
-            password: process.env.SMTP_PASSWORD || '',
-            from: process.env.EMAIL_FROM || process.env.SMTP_USER || '',
-          }
-        : undefined),
-    emailSender: overrides.emailSender,
     frontendOrigin: overrides.frontendOrigin ?? process.env.FRONTEND_ORIGIN ?? 'http://localhost:5173',
     sessionCookieName: 'tv_sid',
     sessionTtlMs: 7 * 24 * 60 * 60 * 1000,

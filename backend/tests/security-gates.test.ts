@@ -10,7 +10,6 @@ import { createApp, AppBundle } from '../src/app';
 import { UserModel } from '../src/models/User';
 import { AuditLogModel } from '../src/models/AuditLog';
 import { hashPassword } from '../src/services/crypto';
-import { createTestEmailSpy, registerAndVerify } from './helpers/registerVerified';
 
 describe('TrustVault Security Gates (G1, G2, G3, G4, G5)', () => {
   let mongod: MongoMemoryServer;
@@ -30,12 +29,10 @@ describe('TrustVault Security Gates (G1, G2, G3, G4, G5)', () => {
     mongod = await MongoMemoryServer.create();
     const mongoUri = mongod.getUri();
 
-    const spy = createTestEmailSpy();
     bundle = await createApp({
       mongoUri,
       storageDir: path.join(tmpDir, 'storage'),
       sessionSecret: 'test-secret-key',
-      emailSender: spy.emailSender,
     });
 
     aliceAgent = request.agent(bundle.app);
@@ -43,24 +40,21 @@ describe('TrustVault Security Gates (G1, G2, G3, G4, G5)', () => {
     charlieAgent = request.agent(bundle.app);
     adminAgent = request.agent(bundle.app);
 
-    await registerAndVerify(aliceAgent, spy, {
-      name: 'Alice',
-      email: 'alice@vault.test',
-      password: 'Password123!',
-    });
+    await aliceAgent
+      .post('/api/auth/register')
+      .send({ name: 'Alice', email: 'alice@vault.test', password: 'Password123!' })
+      .expect(201);
 
-    const bobRes = await registerAndVerify(bobAgent, spy, {
-      name: 'Bob',
-      email: 'bob@vault.test',
-      password: 'Password123!',
-    });
+    const bobRes = await bobAgent
+      .post('/api/auth/register')
+      .send({ name: 'Bob', email: 'bob@vault.test', password: 'Password123!' })
+      .expect(201);
     bobId = bobRes.body.user.id;
 
-    await registerAndVerify(charlieAgent, spy, {
-      name: 'Charlie',
-      email: 'charlie@vault.test',
-      password: 'Password123!',
-    });
+    await charlieAgent
+      .post('/api/auth/register')
+      .send({ name: 'Charlie', email: 'charlie@vault.test', password: 'Password123!' })
+      .expect(201);
 
     // Seed admin user
     const adminPass = await hashPassword('AdminPass123!');

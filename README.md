@@ -24,8 +24,7 @@ Secure document-sharing system with **server-enforced authorization (G1)**, **im
    npm --prefix frontend install
    ```
 2. **Configure environment** (`backend/.env`):
-   Set `MONGODB_URI`, `SESSION_SECRET`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_FROM`, and (optionally) `S3_*` variables from `backend/.env.example`.
-   *(Registration requires valid SMTP credentials to send the 6-digit email verification OTP; if SMTP is not configured, registration refuses to create an unverified account.)*
+   Set `MONGODB_URI`, `SESSION_SECRET`, and (optionally) `S3_*` variables from `backend/.env.example`.
 3. **Run the security gate test suite** (uses `mongodb-memory-server`, no external DB needed):
    ```bash
    npm test

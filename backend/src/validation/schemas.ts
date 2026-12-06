@@ -11,18 +11,6 @@ export const loginSchema = z.object({
   password: z.string().min(1, 'Password is required'),
 });
 
-export const verifyOtpSchema = z.object({
-  email: z.string().trim().email('Valid email is required').transform((e) => e.toLowerCase()),
-  otp: z
-    .string()
-    .trim()
-    .regex(/^\d{6}$/, 'Verification code must be exactly 6 digits'),
-});
-
-export const resendOtpSchema = z.object({
-  email: z.string().trim().email('Valid email is required').transform((e) => e.toLowerCase()),
-});
-
 export const shareSchema = z.object({
   email: z.string().trim().email('Valid recipient email is required').transform((e) => e.toLowerCase()),
   permission: z.enum(['view', 'download'], {
@@ -35,7 +23,6 @@ export const auditQuerySchema = z.object({
   action: z
     .enum([
       'register',
-      'EMAIL_VERIFIED',
       'login',
       'LOGIN_FAILED',
       'logout',

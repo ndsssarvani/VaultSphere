@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { Readable } from 'node:stream';
+import mongoose from 'mongoose';
 import {
   S3Client,
   PutObjectCommand,
@@ -109,9 +110,62 @@ export class LocalPrivateStorage implements StorageAdapter {
   }
 }
 
+export class HybridGridFsStorage implements StorageAdapter {
+  private readonly localFallback: LocalPrivateStorage;
+
+  constructor(baseDir: string) {
+    this.localFallback = new LocalPrivateStorage(baseDir);
+  }
+
+  private getBucket(): mongoose.mongo.GridFSBucket | null {
+    const db = mongoose.connection.db;
+    if (!db) return null;
+    return new mongoose.mongo.GridFSBucket(db, { bucketName: 'vault_files' });
+  }
+
+  async putObject(storageKey: string, buffer: Buffer, mimeType?: string): Promise<void> {
+    const bucket = this.getBucket();
+    if (!bucket) {
+      await this.localFallback.putObject(storageKey, buffer);
+      return;
+    }
+
+    await new Promise<void>((resolve, reject) => {
+      const uploadStream = bucket.openUploadStream(storageKey, {
+        metadata: { contentType: mimeType || 'application/octet-stream' },
+      });
+      uploadStream.on('finish', () => resolve());
+      uploadStream.on('error', (err) => reject(err));
+      Readable.from(buffer).pipe(uploadStream);
+    });
+  }
+
+  async getObjectStream(storageKey: string): Promise<Readable | null> {
+    const bucket = this.getBucket();
+    if (bucket) {
+      const files = await bucket.find({ filename: storageKey }).limit(1).toArray();
+      if (files.length > 0) {
+        return bucket.openDownloadStreamByName(storageKey);
+      }
+    }
+    return this.localFallback.getObjectStream(storageKey);
+  }
+
+  async deleteObject(storageKey: string): Promise<void> {
+    const bucket = this.getBucket();
+    if (bucket) {
+      const files = await bucket.find({ filename: storageKey }).toArray();
+      for (const file of files) {
+        await bucket.delete(file._id);
+      }
+    }
+    await this.localFallback.deleteObject(storageKey);
+  }
+}
+
 export function createStorageAdapter(config: AppConfig): StorageAdapter {
   if (config.s3) {
     return new S3PrivateStorage(config.s3);
   }
-  return new LocalPrivateStorage(config.storageDir);
+  return new HybridGridFsStorage(config.storageDir);
 }

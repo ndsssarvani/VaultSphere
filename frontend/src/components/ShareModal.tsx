@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { X, UserPlus, ShieldAlert } from 'lucide-react';
 import { api, OwnedDocument, ShareGrant } from '../api/client';
 import { ExpiryBadge } from './ExpiryBadge';
@@ -56,8 +57,8 @@ export const ShareModal: React.FC<ShareModalProps> = ({ doc, onClose, onUpdated 
     }
   };
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
+  return createPortal(
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4">
       <div className="w-full max-w-lg bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-2xl space-y-5">
         <div className="flex items-start justify-between gap-4">
           <div>
@@ -148,6 +149,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({ doc, onClose, onUpdated 
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };

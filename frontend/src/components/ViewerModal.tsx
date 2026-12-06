@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Download, X, Clock } from 'lucide-react';
 import { api } from '../api/client';
 import { ExpiryBadge } from './ExpiryBadge';
@@ -79,8 +80,8 @@ export const ViewerModal: React.FC<ViewerModalProps> = ({ docId, onClose }) => {
 
   const viewUrl = `/api/documents/${docId}/view`;
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 sm:p-5">
+  return createPortal(
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-3 sm:p-5">
       <div className="w-full max-w-5xl bg-slate-900 border border-slate-800 rounded-xl p-4 sm:p-5 shadow-2xl flex flex-col gap-3 h-[88vh] max-h-[88vh] overflow-hidden">
         <div className="shrink-0 flex items-start justify-between gap-4 pb-3 border-b border-slate-800">
           <div>
@@ -117,7 +118,9 @@ export const ViewerModal: React.FC<ViewerModalProps> = ({ docId, onClose }) => {
             <button
               type="button"
               onClick={onClose}
-              className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800"
+              aria-label="Close document viewer"
+              title="Close"
+              className="text-slate-300 hover:text-white p-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700 cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -175,6 +178,7 @@ export const ViewerModal: React.FC<ViewerModalProps> = ({ docId, onClose }) => {
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };

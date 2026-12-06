@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { X, Clock } from 'lucide-react';
 import { api, OwnedDocument } from '../api/client';
 
@@ -50,8 +51,8 @@ export const ExtendExpiryModal: React.FC<ExtendExpiryModalProps> = ({
     }
   };
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
+  return createPortal(
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4">
       <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-2xl space-y-4">
         <div className="flex items-start justify-between gap-4">
           <div>
@@ -125,6 +126,7 @@ export const ExtendExpiryModal: React.FC<ExtendExpiryModalProps> = ({
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };

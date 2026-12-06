@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createApp, AppBundle } from '../src/app';
+import { createTestEmailSpy, registerAndVerify } from './helpers/registerVerified';
 
 describe('Document History & Lifecycle Tracking', () => {
   let mongod: MongoMemoryServer;
@@ -24,25 +25,29 @@ describe('Document History & Lifecycle Tracking', () => {
     mongod = await MongoMemoryServer.create();
     currentNow = new Date('2026-12-05T10:00:00.000Z');
 
+    const spy = createTestEmailSpy();
     bundle = await createApp({
       mongoUri: mongod.getUri(),
       storageDir: path.join(tmpDir, 'storage'),
       sessionSecret: 'history-test-secret',
       nowProvider: () => currentNow,
+      emailSender: spy.emailSender,
     });
 
     ownerAgent = request.agent(bundle.app);
     recipientAgent = request.agent(bundle.app);
 
-    await ownerAgent
-      .post('/api/auth/register')
-      .send({ name: 'Owner', email: 'owner@hist.test', password: 'Password123!' })
-      .expect(201);
+    await registerAndVerify(ownerAgent, spy, {
+      name: 'Owner',
+      email: 'owner@hist.test',
+      password: 'Password123!',
+    });
 
-    const recRes = await recipientAgent
-      .post('/api/auth/register')
-      .send({ name: 'Recipient', email: 'rec@hist.test', password: 'Password123!' })
-      .expect(201);
+    const recRes = await registerAndVerify(recipientAgent, spy, {
+      name: 'Recipient',
+      email: 'rec@hist.test',
+      password: 'Password123!',
+    });
     recipientId = recRes.body.user.id;
   });
 

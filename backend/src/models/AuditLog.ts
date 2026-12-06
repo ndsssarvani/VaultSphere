@@ -2,6 +2,7 @@ import mongoose, { Schema, Document as MongoDoc } from 'mongoose';
 
 export type AuditActionType =
   | 'register'
+  | 'EMAIL_VERIFIED'
   | 'login'
   | 'LOGIN_FAILED'
   | 'logout'
@@ -45,6 +46,7 @@ const AuditLogSchema = new Schema<IAuditLog>(
       type: String,
       enum: [
         'register',
+        'EMAIL_VERIFIED',
         'login',
         'LOGIN_FAILED',
         'logout',

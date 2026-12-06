@@ -9,6 +9,7 @@ import path from 'node:path';
 import { createApp, AppBundle } from '../src/app';
 import { processExpiredDocuments } from '../src/services/expiryWorker';
 import { AuditLogModel } from '../src/models/AuditLog';
+import { createTestEmailSpy, registerAndVerify } from './helpers/registerVerified';
 
 describe('Document Expiry Timer Security & Lifecycle', () => {
   let mongod: MongoMemoryServer;
@@ -28,31 +29,36 @@ describe('Document Expiry Timer Security & Lifecycle', () => {
     mongod = await MongoMemoryServer.create();
     currentNow = new Date('2026-12-05T12:00:00.000Z');
 
+    const spy = createTestEmailSpy();
     bundle = await createApp({
       mongoUri: mongod.getUri(),
       storageDir: path.join(tmpDir, 'storage'),
       sessionSecret: 'expiry-test-secret',
       nowProvider: () => currentNow,
+      emailSender: spy.emailSender,
     });
 
     ownerAgent = request.agent(bundle.app);
     viewerAgent = request.agent(bundle.app);
     downloaderAgent = request.agent(bundle.app);
 
-    await ownerAgent
-      .post('/api/auth/register')
-      .send({ name: 'Owner', email: 'owner@expiry.test', password: 'Password123!' })
-      .expect(201);
+    await registerAndVerify(ownerAgent, spy, {
+      name: 'Owner',
+      email: 'owner@expiry.test',
+      password: 'Password123!',
+    });
 
-    await viewerAgent
-      .post('/api/auth/register')
-      .send({ name: 'Viewer', email: 'viewer@expiry.test', password: 'Password123!' })
-      .expect(201);
+    await registerAndVerify(viewerAgent, spy, {
+      name: 'Viewer',
+      email: 'viewer@expiry.test',
+      password: 'Password123!',
+    });
 
-    await downloaderAgent
-      .post('/api/auth/register')
-      .send({ name: 'Downloader', email: 'downloader@expiry.test', password: 'Password123!' })
-      .expect(201);
+    await registerAndVerify(downloaderAgent, spy, {
+      name: 'Downloader',
+      email: 'downloader@expiry.test',
+      password: 'Password123!',
+    });
   });
 
   after(async () => {

@@ -18,6 +18,25 @@ export async function verifyPassword(password: string, storedHash: string): Prom
   }
 }
 
+export function hashOtp(email: string, otp: string, secret: string): string {
+  return crypto
+    .createHmac('sha256', secret)
+    .update(`${email.toLowerCase().trim()}:${otp.trim()}`)
+    .digest('hex');
+}
+
+export function verifyOtpHash(
+  email: string,
+  otp: string,
+  storedHash: string,
+  secret: string
+): boolean {
+  const candidate = Buffer.from(hashOtp(email, otp, secret), 'hex');
+  const expected = Buffer.from(storedHash, 'hex');
+  if (candidate.length !== expected.length) return false;
+  return crypto.timingSafeEqual(candidate, expected);
+}
+
 export interface AuditHashPayload {
   actorId: string | null;
   actorEmail: string | null;

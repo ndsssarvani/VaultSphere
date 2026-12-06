@@ -53,7 +53,7 @@ Secure document-sharing system with **server-enforced authorization (G1)**, **im
 
 - **Live Frontend (Vercel)**: https://trust-vault-ten-peach.vercel.app
 - **Live Backend API (Render)**: https://trustvault-bapd.onrender.com
-- **GitHub Repository**: https://github.com/ndsssarvani/TrustVault
+- **GitHub Repository**: https://github.com/ndsssarvani/VaultSphere
 
 ## Security Documentation
 

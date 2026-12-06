@@ -1,6 +1,6 @@
 # AI Prompts & Corrections Log (`PROMPTS.md`)
 
-An honest, dated log of how AI was used during the development of TrustVault, what the AI got wrong (especially around authorization, access control, and the audit trail), what was changed, and the corresponding commits.
+An honest, dated log of how AI was used during the development of VaultSphere (originally named TrustVault), what the AI got wrong (especially around authorization, access control, and the audit trail), what was changed, and the corresponding commits.
 
 ---
 

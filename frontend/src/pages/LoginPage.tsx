@@ -102,7 +102,7 @@ export const LoginPage: React.FC = () => {
         </form>
 
         <p className="tv-mono text-center text-xs uppercase text-[#819096] pt-2">
-          New to TrustVault?{' '}
+          New to VaultSphere?{' '}
           <Link to="/register" className="text-[#9cd9dc] hover:underline">
             Create Account
           </Link>

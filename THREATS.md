@@ -1,12 +1,12 @@
-# TrustVault Threat Model (`THREATS.md`)
+# VaultSphere Threat Model (`THREATS.md`)
 
-This document describes the concrete attack vectors considered when designing TrustVault, how the server enforces each defense, and which automated tests in `backend/tests/security-gates.test.ts` prove them.
+This document describes the concrete attack vectors considered when designing VaultSphere, how the server enforces each defense, and which automated tests in `backend/tests/security-gates.test.ts` prove them.
 
 ---
 
 ## Threat Matrix
 
-| ID | Threat / Attack Vector | How TrustVault Stops It | Proving Test (`backend/tests/security-gates.test.ts`) |
+| ID | Threat / Attack Vector | How VaultSphere Stops It | Proving Test (`backend/tests/security-gates.test.ts`) |
 |---|---|---|---|
 | **T1** | **IDOR / Guessing Document IDs**: An authenticated user swaps a document ID in `/api/documents/:id`, `/view`, or `/download` to reach someone else's private file. | `resolveDocumentAccess()` in `backend/src/routes/documents.ts` validates `mongoose.isValidObjectId(id)`, then checks `owner_id === userId` or an active grant in `permissions` (`revoked_at: null`) on every request. Returns `403` if unauthorized, `404` if nonexistent/invalid. | `G1: User B cannot access User A private file (403)` and `G1: Changing document ID to unknown or unauthorized returns 403 or 404` |
 | **T2** | **Direct Storage / Public Bucket Exposure**: A user tries to fetch uploaded files directly from S3 or local storage URLs. | `S3PrivateStorage` (`@aws-sdk/client-s3`) and `HybridGridFsStorage` (MongoDB GridFS + private local fallback in `backend/src/storage/storage.ts`) store objects under random UUID `storage_key`s in a private bucket/GridFS/directory. No public URLs, presigned URLs, or `storage_key` values are ever returned; all reads stream through Express after G1/G2 checks. | `T2 & T8: hides storage keys from API, blocks direct storage access, enforces HttpOnly cookies, and prevents role forgery` |
@@ -33,4 +33,4 @@ This document describes the concrete attack vectors considered when designing Tr
 
 ## Known Boundary / Limitation
 
-Once an authorized user legitimately views or downloads a document, software cannot prevent out-of-band capture (e.g., taking a screenshot or saving a local copy). TrustVault's guarantee is that **the server immediately stops granting any further view, download, or metadata access upon revocation**, and every prior access is recorded in the tamper-evident audit trail.
+Once an authorized user legitimately views or downloads a document, software cannot prevent out-of-band capture (e.g., taking a screenshot or saving a local copy). VaultSphere's guarantee is that **the server immediately stops granting any further view, download, or metadata access upon revocation**, and every prior access is recorded in the tamper-evident audit trail.

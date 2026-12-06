@@ -42,7 +42,7 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated }) => {
             <ShieldCheck className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-white">TrustVault</h1>
+            <h1 className="text-xl font-bold text-white">VaultSphere</h1>
             <p className="text-xs text-slate-400">
               Server-enforced sharing &amp; immutable audit trail
             </p>

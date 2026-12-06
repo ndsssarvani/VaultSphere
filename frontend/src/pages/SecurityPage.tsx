@@ -192,7 +192,7 @@ export const SecurityPage: React.FC = () => {
           </div>
           <p className="text-xs text-slate-500 pt-1">
             Residual risk boundary: Once an authorized recipient views or downloads a file, software
-            cannot prevent external screenshots or local copies; TrustVault guarantees immediate
+            cannot prevent external screenshots or local copies; VaultSphere guarantees immediate
             server-side access termination upon revocation.
           </p>
         </div>

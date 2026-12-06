@@ -381,7 +381,7 @@ export function createAuditRouter(config?: AppConfig) {
       ]);
 
       const lines: string[] = [
-        `# TrustVault Document History Report`,
+        `# VaultSphere Document History Report`,
         `# Document Name,${escapeCsv(docTitle)}`,
         `# Document ID,${escapeCsv(documentId)}`,
         `# Requested By,${escapeCsv(req.user!.email)}`,
@@ -411,7 +411,7 @@ export function createAuditRouter(config?: AppConfig) {
       res.setHeader('Content-Type', 'text/csv; charset=utf-8');
       res.setHeader(
         'Content-Disposition',
-        `attachment; filename="trustvault-history-${documentId}.csv"`
+        `attachment; filename="vaultsphere-history-${documentId}.csv"`
       );
       res.setHeader('Cache-Control', 'no-store');
       res.send(lines.join('\n'));

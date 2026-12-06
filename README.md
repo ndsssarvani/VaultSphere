@@ -1,4 +1,4 @@
-# TrustVault
+# VaultSphere
 
 Secure document-sharing system with **server-enforced authorization (G1)**, **immediate revocation (G2)**, **view vs. download permission enforcement (G3)**, **owner/admin-only management (G4)**, and a **tamper-evident, append-only audit trail (G5)**.
 

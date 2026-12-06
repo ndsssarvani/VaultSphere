@@ -50,7 +50,7 @@ export const DashboardLayout: React.FC = () => {
             <ellipse cx="20" cy="29" rx="11" ry="18" />
             <path d="M20 2v56M24 9v40M16 12v35" />
           </svg>
-          <span>TRUSTVΛULT</span>
+          <span>VAULTSPHERE</span>
         </NavLink>
 
         {/* Desktop Nav */}
@@ -100,7 +100,7 @@ export const DashboardLayout: React.FC = () => {
 
       {/* Desktop Footer */}
       <footer className="relative z-10 hidden lg:flex px-6 sm:px-10 py-4 border-t border-[rgba(216,220,213,0.14)] flex-wrap items-center justify-between gap-4 tv-mono text-[10px] uppercase tracking-[0.18em] text-[#819096]">
-        <span>TRUSTVΛULT // ZERO-TRUST DOCUMENT PROTOCOL</span>
+        <span>VAULTSPHERE // ZERO-TRUST DOCUMENT PROTOCOL</span>
         <span>PRIVATE STORAGE · INSTANT REVOCATION · APPEND-ONLY LEDGER</span>
       </footer>
 

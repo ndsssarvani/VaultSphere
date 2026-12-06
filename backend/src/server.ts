@@ -27,7 +27,7 @@ async function main() {
   const stopScheduler = startExpiryScheduler(config.nowProvider);
 
   const server = app.listen(config.port, () => {
-    console.log(`TrustVault API listening on http://localhost:${config.port}`);
+    console.log(`VaultSphere API listening on http://localhost:${config.port}`);
   });
 
   const shutdown = () => {
@@ -46,6 +46,6 @@ async function main() {
 }
 
 main().catch((err) => {
-  console.error('Failed to start TrustVault:', err);
+  console.error('Failed to start VaultSphere:', err);
   process.exit(1);
 });

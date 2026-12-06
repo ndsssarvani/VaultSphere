@@ -19,7 +19,6 @@ const navItems = [
   { to: '/shared', label: 'Shared With Me', shortLabel: 'Shared', icon: Share2 },
   { to: '/audit', label: 'Audit Logs', shortLabel: 'Audit', icon: FileClock },
   { to: '/security', label: 'Security', shortLabel: 'Gates', icon: ShieldCheck },
-  { to: '/profile', label: 'Profile & Security', shortLabel: 'Profile', icon: UserCog },
 ];
 
 export const DashboardLayout: React.FC = () => {
@@ -167,7 +166,7 @@ export const DashboardLayout: React.FC = () => {
       {/* Mobile Bottom App Navigation Bar */}
       <nav
         aria-label="Mobile navigation"
-        className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[#071219]/95 backdrop-blur-md border-t border-[rgba(216,220,213,0.2)] grid grid-cols-6"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[#071219]/95 backdrop-blur-md border-t border-[rgba(216,220,213,0.2)] grid grid-cols-5"
       >
         {navItems.map(({ to, shortLabel, icon: Icon }) => (
           <NavLink

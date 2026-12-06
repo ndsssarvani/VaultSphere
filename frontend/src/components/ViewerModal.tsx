@@ -30,11 +30,13 @@ interface DocDetails {
 export const ViewerModal: React.FC<ViewerModalProps> = ({ docId, onClose }) => {
   const [details, setDetails] = useState<DocDetails | null>(null);
   const [textContent, setTextContent] = useState<string | null>(null);
+  const [blobUrl, setBlobUrl] = useState<string | null>(null);
   const [expiredInfo, setExpiredInfo] = useState<{ title?: string; expiredAt?: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
+    let createdBlobUrl: string | null = null;
     (async () => {
       try {
         const res = await fetch(`/api/documents/${docId}`, { credentials: 'include' });
@@ -65,9 +67,30 @@ export const ViewerModal: React.FC<ViewerModalProps> = ({ docId, onClose }) => {
             if (active) setExpiredInfo({ title: errJson?.title, expiredAt: errJson?.expiredAt });
             return;
           }
-          if (!viewRes.ok) throw new Error('Access denied');
+          if (!viewRes.ok) {
+            const errJson = await viewRes.json().catch(() => null);
+            throw new Error(errJson?.error || 'Unable to load document');
+          }
           const txt = await viewRes.text();
           if (active) setTextContent(txt);
+        } else if (mime.startsWith('image/') || mime === 'application/pdf') {
+          const viewRes = await fetch(`/api/documents/${docId}/view`, { credentials: 'include' });
+          if (viewRes.status === 410) {
+            const errJson = await viewRes.json().catch(() => null);
+            if (active) setExpiredInfo({ title: errJson?.title, expiredAt: errJson?.expiredAt });
+            return;
+          }
+          if (!viewRes.ok) {
+            const errJson = await viewRes.json().catch(() => null);
+            throw new Error(
+              errJson?.error === 'Stored file not found'
+                ? 'Stored file not found in this server’s storage (if uploaded on another host without shared S3, please re-upload it here).'
+                : errJson?.error || 'Unable to load document'
+            );
+          }
+          const blob = await viewRes.blob();
+          createdBlobUrl = URL.createObjectURL(blob);
+          if (active) setBlobUrl(createdBlobUrl);
         }
       } catch (err) {
         if (active) setError(err instanceof Error ? err.message : 'Unable to open document');
@@ -75,10 +98,11 @@ export const ViewerModal: React.FC<ViewerModalProps> = ({ docId, onClose }) => {
     })();
     return () => {
       active = false;
+      if (createdBlobUrl) {
+        URL.revokeObjectURL(createdBlobUrl);
+      }
     };
   }, [docId]);
-
-  const viewUrl = `/api/documents/${docId}/view`;
 
   return createPortal(
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-3 sm:p-5">
@@ -164,9 +188,17 @@ export const ViewerModal: React.FC<ViewerModalProps> = ({ docId, onClose }) => {
           ) : !details ? (
             <p className="text-sm text-slate-400">Loading document...</p>
           ) : details.document.mime_type.startsWith('image/') ? (
-            <img src={viewUrl} alt={details.document.title} className="max-w-full mx-auto rounded" />
+            blobUrl ? (
+              <img src={blobUrl} alt={details.document.title} className="max-w-full mx-auto rounded" />
+            ) : (
+              <p className="text-sm text-slate-400">Loading document preview...</p>
+            )
           ) : details.document.mime_type === 'application/pdf' ? (
-            <iframe src={`${viewUrl}#toolbar=0`} className="w-full h-full min-h-[55vh] bg-white rounded" />
+            blobUrl ? (
+              <iframe src={`${blobUrl}#toolbar=0`} className="w-full h-full min-h-[55vh] bg-white rounded" />
+            ) : (
+              <p className="text-sm text-slate-400">Loading document preview...</p>
+            )
           ) : textContent !== null ? (
             <pre className="text-xs font-mono text-slate-200 whitespace-pre-wrap break-words">
               {textContent}

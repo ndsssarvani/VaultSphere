@@ -47,3 +47,8 @@ An honest, dated log of how AI was used during the development of TrustVault, wh
 - **What was asked**: Automatically refresh Recent Activity at midnight in the user's local timezone (default `Asia/Kolkata`) while preserving all older audit history.
 - **What the AI produced**: Implemented `getTimezoneDayBoundsUtc()` in `backend/src/routes/audit.ts` and midnight/visibility/polling refresh hooks in `DashboardPage.tsx`, plus `backend/tests/daily-activity.test.ts`.
 - **What was checked & verified**: Confirmed that `datePreset=today` uses `[startOfTodayUtc, startOfTomorrowUtc)` in the configured timezone, `Yesterday` and `All History` remain intact after midnight rollover, and `GET /api/audit` never writes duplicate audit entries. All `15/15` tests across 4 test suites pass.
+
+## 7. 2026-12-06 — CSP/HSTS Hardening & Explicit T2/T8 Threat Verification
+- **What was asked**: Audit the complete TrustVault implementation, close any remaining security-hardening or threat-test gaps, and verify everything passes cleanly.
+- **What was improved**: Added `Content-Security-Policy` and production `Strict-Transport-Security` headers in `backend/src/app.ts`, added explicit `T2` (no `storage_key` leak in API responses and no direct `/storage/<key>` payload exposure) and `T8` (`HttpOnly` + `SameSite=Lax` cookies, forged `role: 'admin'` rejection, and security header assertions) tests in `backend/tests/security-gates.test.ts`, and mapped them in `THREATS.md`.
+- **What was checked & verified**: All `17/17` tests across 5 backend test suites pass, TypeScript builds succeed with zero errors, and both local and live (Vercel + Render) deployments respond cleanly.

@@ -233,5 +233,48 @@ describe('TrustVault Security Gates (G1, G2, G3, G4, G5)', () => {
       .expect(200);
     const sid2 = l2.headers['set-cookie']?.[0]?.split(';')[0];
     assert.ok(sid1 && sid2 && sid1 !== sid2, 'Session cookie should regenerate on login');
+
+    // Verify security headers including Content-Security-Policy
+    assert.equal(l2.headers['x-content-type-options'], 'nosniff');
+    assert.equal(l2.headers['x-frame-options'], 'SAMEORIGIN');
+    assert.equal(l2.headers['referrer-policy'], 'no-referrer');
+    assert.ok(String(l2.headers['content-security-policy'] || '').includes("default-src 'self'"));
+  });
+
+  it('T2 & T8: hides storage keys from API, blocks direct storage access, enforces HttpOnly cookies, and prevents role forgery', async () => {
+    // T2: API metadata never leaks internal storage_key
+    const listRes = await aliceAgent.get('/api/documents').expect(200);
+    const listedDoc = listRes.body.owned.find((d: { id: string }) => d.id === docId);
+    assert.ok(listedDoc);
+    assert.equal(listedDoc.storage_key, undefined);
+    assert.equal(listedDoc.storageKey, undefined);
+
+    const detailRes = await aliceAgent.get(`/api/documents/${docId}`).expect(200);
+    assert.equal(detailRes.body.document.storage_key, undefined);
+    assert.equal(detailRes.body.document.storageKey, undefined);
+
+    // T2: Direct /storage/<key> request never exposes file payload
+    const rawDoc = await mongoose.connection
+      .collection('documents')
+      .findOne({ _id: new mongoose.Types.ObjectId(docId) });
+    assert.ok(rawDoc?.storage_key);
+    const directRes = await bobAgent.get(`/storage/${rawDoc.storage_key}`);
+    assert.ok(!directRes.text.includes('CONFIDENTIAL_ALICE_SECRET'));
+
+    // T8: Registration ignores forged role='admin' and sets HttpOnly + SameSite=Lax cookie
+    const eveAgent = request.agent(bundle.app);
+    const regRes = await eveAgent
+      .post('/api/auth/register')
+      .send({
+        name: 'Eve',
+        email: 'eve-role-test@vault.test',
+        password: 'Password123!',
+        role: 'admin',
+      })
+      .expect(201);
+    assert.equal(regRes.body.user.role, 'user');
+    const cookieHeader = String(regRes.headers['set-cookie']?.[0] || '');
+    assert.ok(cookieHeader.includes('HttpOnly'));
+    assert.ok(cookieHeader.includes('SameSite=Lax'));
   });
 });

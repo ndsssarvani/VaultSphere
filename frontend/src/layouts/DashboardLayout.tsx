@@ -38,7 +38,7 @@ export const DashboardLayout: React.FC = () => {
       <header className="sticky top-0 z-30 w-full max-w-full bg-slate-900 border-b border-slate-800 px-4 sm:px-6 xl:px-8 py-4 sm:py-5 min-h-[76px] flex items-center justify-between gap-2 xl:gap-3">
         <NavLink
           to="/dashboard"
-          className="shrink-0 flex items-center gap-2 tv-mono text-xs xl:text-sm tracking-[0.2em] xl:tracking-[0.28em] text-white"
+          className="shrink-0 flex items-center gap-2 tv-mono text-xs xl:text-sm tracking-[0.14em] xl:tracking-[0.26em] text-white"
         >
           <svg
             viewBox="0 0 40 60"
@@ -54,13 +54,13 @@ export const DashboardLayout: React.FC = () => {
         </NavLink>
 
         {/* Desktop Nav */}
-        <nav className="hidden lg:flex items-center justify-center flex-wrap gap-0.5 xl:gap-2 min-w-0" aria-label="Primary">
+        <nav className="hidden lg:flex items-center justify-center flex-nowrap gap-0.5 xl:gap-2 min-w-0" aria-label="Primary">
           {navItems.map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}
               to={to}
               className={({ isActive }) =>
-                `tv-mono uppercase whitespace-nowrap inline-flex items-center gap-1.5 px-2 xl:px-2.5 py-1.5 text-[10px] xl:text-[11px] transition border-b ${
+                `tv-mono uppercase whitespace-nowrap inline-flex items-center gap-1 xl:gap-1.5 px-1.5 xl:px-2.5 py-1.5 text-[9.5px] xl:text-[11px] transition border-b ${
                   isActive
                     ? 'border-[#9cd9dc] text-white'
                     : 'border-transparent text-slate-400 hover:text-white'
@@ -79,7 +79,7 @@ export const DashboardLayout: React.FC = () => {
             <div className="font-semibold text-white truncate max-w-[110px] xl:max-w-none">
               {user?.name}
             </div>
-            <div className="text-slate-400 tv-mono text-[10px] hidden sm:block truncate max-w-[150px] xl:max-w-none">
+            <div className="text-slate-400 tv-mono text-[10px] hidden sm:block truncate max-w-[120px] xl:max-w-none">
               {user?.email}
             </div>
           </div>
